@@ -1,0 +1,639 @@
+/* ============================================================
+   CINERESERVE — Soft Beige + Deep Navy Theme
+   ZERO yellow. Navy + white on dark surfaces.
+   Navy text + navy buttons on light surfaces.
+   Layout 100% identical to original working CSS.
+   ============================================================ */
+
+:root {
+    --primary-navy:   #f2ede6;   /* page bg — soft beige              */
+    --secondary-navy: #ffffff;   /* card surface — white               */
+    --accent-yellow:  #1b2a4a;   /* kept for JS references — deep navy */
+    --text-light:     #1a1a2e;   /* body text on light bg              */
+    --text-muted:     #6b6560;   /* muted text — warm grey             */
+    --social-text:    #8a8580;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    background: var(--primary-navy);
+    color:      var(--text-light);
+    margin:     0;
+    padding:    0;
+}
+
+/* ============================================================
+   BOOTSTRAP OVERRIDES — context-aware
+   On NAVY surfaces: buttons are white
+   On BEIGE/WHITE surfaces: buttons are navy
+   ============================================================ */
+
+/* Global fallback — navy filled */
+.btn-warning {
+    background-color: #1b2a4a ;
+    border-color:     #1b2a4a ;
+    color:            #ffffff ;
+    font-weight:      600    ;
+}
+.btn-warning:hover,
+.btn-warning:focus,
+.btn-warning:active {
+    background-color: #243660 !important;  
+    border-color:     #243660 !important; 
+    color:            #ffffff !important;  
+    box-shadow:       none    !important;
+}
+.btn-warning {
+    --bs-btn-active-bg:     #243660;
+    --bs-btn-active-border-color: #243660;
+    --bs-btn-active-color:  #ffffff;
+    --bs-btn-focus-shadow-rgb: 27, 42, 74;
+}
+
+.btn-outline-warning {
+    --bs-btn-active-bg:     #1b2a4a;
+    --bs-btn-active-border-color: #1b2a4a;
+    --bs-btn-active-color:  #ffffff;
+    --bs-btn-focus-shadow-rgb: 27, 42, 74;
+}
+/* Global fallback — navy outlined */
+.btn-outline-warning {
+    border-color: #1b2a4a !important;
+    color:        #1b2a4a !important;
+    background:   transparent !important;
+    box-shadow: none !important;
+}
+.btn-outline-warning:hover,
+.btn-outline-warning:focus,
+.btn-outline-warning:active {
+    background-color: #1b2a4a ;
+    border-color:     #1b2a4a ;
+    color:            #ffffff ;
+}
+
+.text-warning { color: #1b2a4a !important; }
+.bg-warning   { background-color: #1b2a4a !important; color: #fff !important; }
+
+/* ── Navbar context: everything on navy bg → white ── */
+.custom-navbar .btn-warning {
+    background-color: #ffffff !important;
+    border-color:     #ffffff !important;
+    color:            #1b2a4a !important;
+    font-weight:      700     !important;
+}
+.custom-navbar .btn-warning:hover {
+    background-color: #e8edf5 !important;
+    border-color:     #e8edf5 !important;
+    color:            #1b2a4a !important;
+}
+.custom-navbar .btn-outline-warning {
+    border-color: rgba(255,255,255,0.8) !important;
+    color:        #ffffff               !important;
+    background:   transparent           !important;
+}
+.custom-navbar .btn-outline-warning:hover {
+    background-color: rgba(255,255,255,0.15) !important;
+    border-color:     #ffffff                !important;
+    color:            #ffffff                !important;
+}
+
+/* ── Hero carousel context: on dark overlay → white button ── */
+.hero-content .btn-warning {
+    background-color: #ffffff !important;
+    border-color:     #ffffff !important;
+    color:            #1b2a4a !important;
+    font-weight:      700     !important;
+}
+.hero-content .btn-warning:hover {
+    background-color: #e8edf5 !important;
+    border-color:     #e8edf5 !important;
+    color:            #1b2a4a !important;
+}
+
+/* ===== HEADER NAVBAR ===== */
+.custom-navbar {
+    background:    #1b2a4a !important;
+    padding-left:  0 !important;
+    border-bottom: 1px solid #152238;
+}
+
+.custom-navbar .container-fluid {
+    padding-left: 12px !important;
+}
+
+.navbar-brand {
+    margin-left:  0 !important;
+    padding-left: 0 !important;
+}
+
+/* Brand title — white on navy */
+.brand-title {
+    font-size:      1.25rem;
+    font-weight:    800;
+    color:          #ffffff;
+    letter-spacing: 2px;
+    white-space:    nowrap;
+    text-transform: uppercase;
+}
+
+/* Search bar — ONE unified border around the whole input-group */
+.custom-navbar .input-group {
+    border:        1px solid rgba(255,255,255,0.5);
+    border-radius: 6px;
+    overflow:      hidden;
+}
+.custom-navbar .input-group:focus-within {
+    border-color: #ffffff;
+    box-shadow:   0 0 0 2px rgba(255,255,255,0.15);
+}
+
+/* Button — no own border, just a subtle divider on the right */
+#searchTypeBtn {
+    background:    #152238;
+    color:         #ffffff;
+    border:        none !important;
+    border-right:  1px solid rgba(255,255,255,0.25) !important;
+    border-radius: 0 !important;
+}
+#searchTypeBtn:hover {
+    background: #243660;
+    color:      #ffffff;
+}
+
+/* Input — no border, the group wrapper handles it */
+.search-input {
+    background: #152238 !important;
+    color:      #f2ede6 !important;
+    border:     none    !important;
+    box-shadow: none    !important;
+}
+.search-input::placeholder { color: #7a8fb5; }
+.search-input:focus {
+    outline:    none    !important;
+    box-shadow: none    !important;
+    background: #152238 !important;
+    color:      #f2ede6 !important;
+    border:     none    !important;
+}
+
+.dropdown-menu {
+    background: #1b2a4a;
+    border:     1px solid #2e4070;
+}
+.dropdown-item       { color: #f2ede6; }
+.dropdown-item:hover { background: #2e4070; color: #ffffff; }
+
+/* ===== SECOND NAVBAR — same navy family as header ===== */
+.second-navbar {
+    background:    #243660;
+    border-bottom: 1px solid #1b2a4a;
+    padding:       6px 0;
+}
+
+.second-navbar .nav-link {
+    color:       #ffffff;
+    cursor:      pointer;
+    font-weight: 600;
+    font-size:   0.9rem;
+    padding:     4px 8px;
+    transition:  color 0.2s;
+}
+.second-navbar .nav-link.active {
+    color:         #ffffff;
+    border-bottom: 2px solid #ffffff;
+}
+.second-navbar .nav-link:hover {
+    color: rgba(255,255,255,0.75);
+}
+
+/* Filter selects — sit inside navy second-navbar */
+.filter-select {
+    background:  #1b2a4a;
+    color:       #f2ede6;
+    border:      1px solid #3a5080;
+    min-width:   155px;
+}
+.filter-select option {
+    background: #1b2a4a;
+    color:      #f2ede6;
+}
+
+/* ===== HERO CAROUSEL ===== */
+.hero-slide {
+    height:              450px;
+    background-size:     cover;
+    background-position: center;
+    position:            relative;
+}
+
+.hero-overlay {
+    position:   absolute;
+    inset:      0;
+    background: linear-gradient(
+        to right,
+        rgba(27,42,74,0.88) 0%,
+        rgba(27,42,74,0.55) 55%,
+        rgba(27,42,74,0.08) 100%
+    );
+    z-index: 0;
+}
+
+.hero-content {
+    height:          100%;
+    display:         flex;
+    align-items:     center;
+    justify-content: space-between;
+    position:        relative;
+    z-index:         1;
+}
+
+.hero-content h2 { color: #ffffff; }
+.hero-content p  { color: #c8d4e8; }
+
+.hero-side-img {
+    height:        250px;
+    border-radius: 12px;
+    filter:        drop-shadow(0 0 20px rgba(0,0,0,0.6));
+}
+
+/* Carousel prev/next — white circle */
+.carousel-control-prev,
+.carousel-control-next {
+    width:         50px;
+    height:        50px;
+    background:    rgba(255,255,255,0.25);
+    border-radius: 50%;
+    top:           50%;
+    transform:     translateY(-50%);
+    position:      absolute;
+    border:        1px solid rgba(255,255,255,0.5);
+}
+.carousel-control-prev { left:  15px; }
+.carousel-control-next { right: 15px; }
+.carousel-control-prev-icon,
+.carousel-control-next-icon { filter: invert(0); }
+
+/* ===== MOVIE CARDS ===== */
+.movie-card {
+    background:      #ffffff;
+    border-radius:   16px;
+    padding:         20px;
+    text-align:      center;
+    height:          100%;
+    display:         flex;
+    flex-direction:  column;
+    justify-content: space-between;
+    transition:      transform 0.2s, box-shadow 0.2s;
+    border:          1px solid #e0d8cf;
+}
+.movie-card:hover {
+    transform:    translateY(-4px);
+    box-shadow:   0 8px 24px rgba(27,42,74,0.18);
+    border-color: #1b2a4a;
+}
+.movie-card img {
+    height:        320px;
+    object-fit:    cover;
+    border-radius: 12px;
+    width:         100%;
+}
+
+/* Card text — fully visible on white */
+.movie-card h5            { color: #1a1a2e !important; }
+.movie-card .text-warning { color: #1b2a4a !important; }
+.movie-card .text-muted   { color: #6b6560 !important; font-size: 0.82rem; }
+
+/* ===== SECTION HEADER (Trending Now + See All) ===== */
+.section-header {
+    display:         flex;
+    align-items:     center;
+    justify-content: space-between;
+}
+.section-title {
+    color:       #1a1a2e;
+    font-weight: 700;
+    font-size:   1.1rem;
+}
+
+/* See All button — navy outlined on beige bg */
+.see-all-btn {
+    color:           #1b2a4a;
+    font-size:       0.85rem;
+    font-weight:     600;
+    text-decoration: none;
+    border:          1px solid #1b2a4a;
+    padding:         5px 16px;
+    border-radius:   20px;
+    transition:      background 0.2s, color 0.2s;
+    white-space:     nowrap;
+}
+.see-all-btn:hover {
+    background: #1b2a4a;
+    color:      #ffffff;
+}
+
+/* ===== MOVIE ROW ===== */
+.movie-row-wrapper {
+    display:     flex;
+    align-items: center;
+    gap:         8px;
+    overflow:    visible;
+}
+.movie-scroll-container {
+    overflow: visible;
+    flex:     1;
+}
+.movie-row {
+    display:    flex;
+    gap:        20px;
+    transition: transform 0.3s ease;
+}
+.movie-card-item {
+    flex:      0 0 calc(25% - 15px);
+    min-width: 0;
+}
+
+/* Nav arrows — navy on beige */
+.movie-nav-btn {
+    width:           40px;
+    height:          40px;
+    border-radius:   50%;
+    background:      #1b2a4a;
+    border:          none;
+    color:           #ffffff;
+    font-size:       1.1rem;
+    font-weight:     700;
+    cursor:          pointer;
+    flex-shrink:     0;
+    display:         flex;
+    align-items:     center;
+    justify-content: center;
+    transition:      opacity 0.2s, transform 0.15s;
+    z-index:         2;
+}
+.movie-nav-btn:hover:not(:disabled) { transform: scale(1.1); background: #243660; }
+.movie-nav-btn:disabled             { cursor: not-allowed; opacity: 0.35; }
+
+/* ===== FOOTER ===== */
+.footer-section {
+    background: #1b2a4a;
+    padding:    40px 0 20px;
+    border-top: none;
+}
+.footer-section h5,
+.footer-section h6     { color: #ffffff  !important; }
+.footer-text           { color: #8899bb; }
+.footer-links          { list-style: none; padding: 0; }
+.footer-links li       { margin-bottom: 8px; }
+.footer-links a        { color: #8899bb; text-decoration: none; transition: color 0.2s; }
+.footer-links a:hover  { color: #ffffff; }
+.footer-section .text-light { color: #c8d4e8 !important; }
+.social-icon {
+    font-size:       22px;
+    margin-right:    12px;
+    color:           #8899bb;
+    text-decoration: none;
+    transition:      color 0.2s, transform 0.2s;
+    display:         inline-block;
+}
+.social-icon:hover  { color: #ffffff; transform: scale(1.2); }
+footer hr           { border-color: #2e4070 !important; }
+.copyright          { color: #6677aa; font-size: 0.85rem; }
+
+/* ===== SEARCH RESULTS ===== */
+.search-results {
+    position:      absolute;
+    top:           calc(100% + 2px);
+    left:          0;
+    right:         0;
+    background:    #1b2a4a;
+    border:        1px solid #2e4070;
+    border-radius: 0 0 10px 10px;
+    z-index:       1050;
+    max-height:    240px;
+    overflow-y:    auto;
+    box-shadow:    0 8px 24px rgba(0,0,0,0.3);
+}
+.search-result-item {
+    padding:       10px 14px;
+    color:         #f2ede6;
+    font-size:     0.85rem;
+    cursor:        pointer;
+    border-bottom: 1px solid #2e4070;
+    transition:    background 0.15s;
+    display:       flex;
+    align-items:   center;
+    gap:           4px;
+}
+.search-result-item:last-child      { border-bottom: none; }
+.search-result-item:hover           { background: #2e4070; }
+.search-result-item.no-result       { color: #8899bb; cursor: default; }
+.search-result-item.no-result:hover { background: transparent; }
+
+/* ===== MODALS ===== */
+/* Bootstrap's .modal-content needs a solid background */
+.modal-content {
+    background:    #ffffff      !important;
+    border:        none         !important;
+    border-radius: 16px         !important;
+}
+
+/* Dark semi-opaque backdrop so page content doesn't bleed through */
+.modal-backdrop.show { opacity: 0.7 !important; }
+
+.custom-modal {
+    background:    #ffffff;
+    border-radius: 16px;
+    border:        1px solid #ddd5c8;
+    color:         #1a1a2e;
+    box-shadow:    0 8px 40px rgba(0,0,0,0.25);
+}
+/* Heading and any text-light inside the modal — dark so readable on white */
+.custom-modal h4,
+.custom-modal .text-light { color: #1a1a2e !important; }
+
+/* Back to Home button inside modal — visible dark outline on white */
+.custom-modal .btn-outline-secondary {
+    background:   transparent !important;
+    border-color: #1b2a4a     !important;
+    color:        #1b2a4a     !important;
+}
+.custom-modal .btn-outline-secondary:hover {
+    background:   #1b2a4a !important;
+    border-color: #1b2a4a !important;
+    color:        #ffffff  !important;
+}
+
+/* "Don't have an account?" and similar small text inside modal */
+.custom-modal .footer-text,
+.custom-modal p { color: #3a3a3a !important; }
+
+/* The Sign Up / Login link inside modal */
+.custom-modal a { color: #1b2a4a !important; font-weight: 600; }
+.custom-modal a:hover { color: #243660 !important; text-decoration: underline; }
+
+/* ===== INPUT ICON — FIX: anchor to input top, not .input-icon top ===== */
+/* This prevents the icon from shifting down when the error message appears below */
+.input-icon {
+    position: relative;
+}
+
+/* Left icons (envelope, lock, person, phone, calendar) — pinned to input midpoint */
+.input-icon i:not(.toggle-password) {
+    position:  absolute;
+    left:      15px;
+    top:       21px;        /* Fixed pixel distance from top of .input-icon = ~half of 42px input height */
+    transform: translateY(-50%);
+    color:     #1b2a4a;
+    z-index:   2;
+    pointer-events: none;
+}
+
+/* Right-side toggle (eye icon) — same fixed anchor */
+.input-icon .toggle-password {
+    position:  absolute;
+    right:     15px;
+    left:      auto;
+    top:       21px;        /* Same fixed anchor as left icon */
+    transform: translateY(-50%);
+    cursor:    pointer;
+    color:     #1b2a4a;
+    font-size: 18px;
+    z-index:   3;
+}
+
+.input-icon input {
+    width:         100%;
+    padding:       10px 45px;
+    background:    #f7f3ee;
+    border:        1px solid #c8bfb5;
+    border-radius: 8px;
+    color:         #1a1a2e;
+    transition:    border-color 0.2s;
+}
+.input-icon input:focus {
+    outline:      none;
+    border-color: #1b2a4a;
+    box-shadow:   0 0 0 2px rgba(27,42,74,0.12);
+}
+.input-icon input.is-invalid  { border-color: #dc3545; }
+.input-icon input[type="date"]::-webkit-calendar-picker-indicator { filter: none; }
+
+.invalid-msg {
+    display:      none;
+    color:        #cc2200;
+    font-size:    0.78rem;
+    margin-top:   4px;
+    padding-left: 4px;
+}
+
+.gender-select label { font-size: 0.9rem; color: #1a1a2e !important; }
+
+.toggle-password:hover { color: #243660; }
+
+/* ===== SUCCESS ALERT ===== */
+.custom-alert {
+    position:      fixed;
+    top:           80px;
+    right:         20px;
+    z-index:       9999;
+    background:    #ffffff;
+    border:        1px solid #1b2a4a;
+    color:         #1a1a2e;
+    padding:       14px 24px;
+    border-radius: 10px;
+    font-weight:   500;
+    box-shadow:    0 4px 20px rgba(27,42,74,0.15);
+    animation:     slideIn 0.3s ease;
+}
+
+/* ===== BREADCRUMB ===== */
+.custom-breadcrumb                              { background: transparent; padding: 0; margin-bottom: 0; flex-wrap: nowrap; align-items: center; }
+.custom-breadcrumb .breadcrumb-item             { font-size: 0.82rem; }
+.custom-breadcrumb .breadcrumb-item a           { color: #1b2a4a; text-decoration: none; transition: opacity 0.2s; }
+.custom-breadcrumb .breadcrumb-item a:hover     { opacity: 0.7; text-decoration: underline; }
+.custom-breadcrumb .breadcrumb-item.active      { color: #6b6560; }
+.custom-breadcrumb .breadcrumb-item + .breadcrumb-item::before { content: "›"; color: #6b6560; padding: 0 6px; }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+    .movie-card-item { flex: 0 0 calc(50% - 10px); }
+    .brand-title     { font-size: 1rem; }
+}
+@media (max-width: 480px) {
+    .movie-card-item { flex: 0 0 100%; }
+}
+
+@keyframes slideIn {
+    from { opacity: 0; transform: translateX(40px); }
+    to   { opacity: 1; transform: translateX(0);    }
+}
+
+/* ===== DOB PLACEHOLDER OVERLAY ===== */
+.dob-wrapper { position: relative; }
+
+.dob-placeholder {
+    position:       absolute;
+    left:           45px;
+    top:            21px;
+    transform:      translateY(-50%);
+    color:          #9a9490;
+    font-size:      0.9rem;
+    pointer-events: none;
+    z-index:        2;
+    transition:     opacity 0.15s;
+}
+
+/* While empty and NOT focused — hide the browser's ghost text */
+#signupDob:not(:focus):not([data-filled="true"]) {
+    color: transparent;
+}
+
+/* Once focused or filled — show native text, hide our span */
+#signupDob:focus ~ .dob-placeholder,
+#signupDob[data-filled="true"] ~ .dob-placeholder {
+    opacity: 0;
+}
+
+/* Chrome's calendar icon — keep it visible always */
+#signupDob::-webkit-calendar-picker-indicator {
+    opacity: 1;
+    cursor:  pointer;
+    position: relative;
+    z-index: 3;
+}
+
+/* ===== THEATRE HERO ===== */
+.theatre-hero {
+  position: relative; height: 280px;
+  background-image: url('/assets/images/theatre-page-bg.png');
+  background-size: cover; background-position: center;
+  display: flex; align-items: center;
+}
+.theatre-hero-overlay {
+  position: absolute; inset: 0;
+  background: rgba(27,42,74,0.75); z-index: 0;
+}
+.theatre-hero-content { position: relative; z-index: 1; text-align: center; }
+.theatre-hero-title {
+  color: #ffffff; font-size: 2rem; font-weight: 700;
+  letter-spacing: 2px; text-shadow: 0 2px 10px rgba(0,0,0,0.8);
+}
+/* ===== THEATRE CARDS ===== */
+.theatre-card {
+  background: #ffffff; border-radius: 14px;
+  padding: 24px 28px; border: 1px solid rgba(27,42,74,0.15);
+  transition: transform 0.2s, box-shadow 0.2s; height: 100%;
+}
+.theatre-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(27,42,74,0.2);
+  border-color: rgba(27,42,74,0.4);
+}
+.theatre-name { color: #1a1a2e; font-weight: 600; font-size: 1.1rem; margin-bottom: 14px; }
+.theatre-info { color: #6b6560; font-size: 0.88rem; margin-bottom: 8px; }
+.view-shows-btn {
+  margin-top: 14px; font-weight: 600; font-size: 0.85rem;
+  letter-spacing: 1px; padding: 8px 24px; border-radius: 8px;
+}

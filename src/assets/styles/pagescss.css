@@ -1,0 +1,131 @@
+/* ============================================================
+   CINERESERVE — Static Pages CSS (About, Privacy, Terms, Contact)
+   Theme: Soft Beige + Deep Navy (matches main site theme)
+   ============================================================ */
+
+/* PAGE TOP BANNER */
+.page-top {
+    background: #1b2a4a;             /* was #0d2035 — now main navy */
+    padding: 30px 0 25px;
+    border-bottom: 2px solid #ffffff; /* was gold #C9A227 — now white on navy */
+}
+.page-top h2 {
+    color: #ffffff;                  /* was gold — now white on navy bg */
+    font-size: 1.6rem;
+    margin-bottom: 5px;
+}
+.page-top p {
+    color: #c8d4e8;                  /* was #6C7A89 — lighter blue-grey, readable on navy */
+    font-size: 0.9rem;
+    margin: 0;
+}
+
+/* SIMPLE TEXT */
+.simple-text {
+    color: #6b6560;                  /* was #6C7A89 — warm grey, matches site muted text */
+    font-size: 0.93rem;
+    line-height: 1.7;
+}
+
+/* SIMPLE CARDS (about page) */
+.simple-card {
+    background: #ffffff;             /* was #14283C dark — now white card on beige */
+    border: 1px solid #e0d8cf;       /* was dark blue border — now warm light border */
+    border-radius: 8px;
+    padding: 18px 16px;
+    height: 100%;
+}
+.simple-card h6 {
+    color: #1a1a2e;                  /* heading visible on white card */
+}
+.simple-card p {
+    color: #6b6560;                  /* was #6C7A89 — warm muted grey on white */
+    font-size: 0.88rem;
+    margin: 0;
+}
+
+/* NUMBER BOXES (about page) */
+.number-box {
+    background: #ffffff;             /* was #14283C — now white */
+    border: 1px solid #e0d8cf;       /* was dark blue — now warm light */
+    border-radius: 8px;
+    padding: 20px 10px;
+    text-align: center;
+}
+.number-box h4,
+.number-box h3 {
+    color: #1b2a4a;                  /* stat numbers in deep navy */
+    font-weight: 800;
+}
+.number-box p {
+    color: #6b6560;                  /* label text — warm muted grey */
+    font-size: 0.85rem;
+    margin: 0;
+}
+
+/* POLICY BLOCKS (privacy + terms) */
+.policy-block {
+    margin-bottom: 28px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid #e0d8cf; /* was #1a2f45 dark — now warm light divider */
+}
+.policy-block:last-child {
+    border-bottom: none;
+}
+.policy-block h6 {
+    font-size: 0.95rem;
+    margin-bottom: 8px;
+    color: #1a1a2e;                   /* heading clearly visible on white/beige */
+    font-weight: 700;
+}
+
+/* SIMPLE LIST */
+.simple-list {
+    color: #6b6560;                   /* was #6C7A89 — warm muted grey */
+    font-size: 0.9rem;
+    padding-left: 18px;
+    line-height: 1.9;
+}
+
+/* CONTACT INPUTS */
+.simple-input {
+    width: 100%;
+    padding: 9px 12px;
+    background: #f7f3ee;              /* was #0B1C2D dark — now warm beige input bg */
+    border: 1px solid #d4cec7;        /* was gold — now warm grey border */
+    border-radius: 6px;
+    color: #1a1a2e;                   /* was white — now dark text on light bg */
+    font-size: 0.9rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+.simple-input::placeholder {
+    color: #a09890;                   /* was #6C7A89 — warm muted placeholder */
+}
+.simple-input:focus {
+    outline: none;
+    border-color: #1b2a4a;            /* was gold — now navy focus border */
+    box-shadow: 0 0 0 3px rgba(27, 42, 74, 0.1);
+}
+.simple-textarea {
+    resize: vertical;
+}
+
+/* INVALID MSG */
+.invalid-msg {
+    color: #dc3545;
+    font-size: 0.78rem;
+    margin-top: 4px;
+    display: none;
+}
+
+/* SOCIAL LINKS IN FOOTER */
+.social-icon {
+    color: #8899bb;                   /* was #A8B3C2 — muted on navy footer */
+    text-decoration: none;
+    font-size: 0.88rem;
+    line-height: 2;
+    transition: color 0.2s;
+}
+.social-icon:hover {
+    color: #ffffff;                   /* was gold — now white on navy hover */
+}

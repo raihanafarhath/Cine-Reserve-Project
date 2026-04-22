@@ -1,0 +1,110 @@
+/* ===== THEATRE HERO ===== */
+.theatre-hero {
+    position: relative;
+    height: 280px;
+    background-image: url('../images/theatre-page-bg.png');
+    background-size: cover;
+    background-position: center;
+    display: flex;
+    align-items: center;
+}
+
+.theatre-hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(27, 42, 74, 0.75);
+    z-index: 0;
+}
+
+.theatre-hero-content {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    
+}
+
+.theatre-hero-title {
+    color: #ffffff;
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.8);
+}
+
+/* ===== THEATRE CARDS ===== */
+.theatre-card {
+    background: var(--secondary-navy);
+    border-radius: 14px;
+    padding: 24px 28px;
+    border: 1px solid rgba(27, 42, 74, 0.15);
+    transition: transform 0.2s, box-shadow 0.2s;
+    height: 100%;
+}
+
+.theatre-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(27, 42, 74, 0.2);
+    border-color: rgba(27, 42, 74, 0.4);
+}
+
+.theatre-name {
+    color: #1a1a2e;
+    font-weight: 600;
+    font-size: 1.1rem;
+    margin-bottom: 14px;
+}
+
+.theatre-info {
+    color: var(--text-muted);
+    font-size: 0.88rem;
+    margin-bottom: 8px;
+}
+
+.view-shows-btn {
+    margin-top: 14px;
+    font-weight: 600;
+    font-size: 0.85rem;
+    letter-spacing: 1px;
+    padding: 8px 24px;
+    border-radius: 8px;
+}
+
+/* Hero */
+.theatre-hero { position:relative; min-height:280px; background-image:url('../images/theatre-page-bg.png'); background-size:cover; background-position:center; display:flex; align-items:center; }
+.theatre-movies-hero { min-height:200px; }
+.theatre-hero-overlay { position:absolute; inset:0; background:rgba(10,16,35,0.78); z-index:0; }
+.theatre-hero-content { position:relative; z-index:1; text-align:center; padding:40px 0; }
+.theatre-hero-eyebrow { color:#f0c040; font-size:0.78rem; letter-spacing:4px; font-weight:600; margin-bottom:8px; }
+.theatre-hero-title   { color:#fff; font-size:2rem; font-weight:700; letter-spacing:3px; text-shadow:0 2px 12px rgba(0,0,0,.7); margin-bottom:0; }
+.theatre-hero-meta    { color:#ccd6f6; font-size:0.88rem; margin-top:10px; margin-bottom:0; }
+.theatre-back-btn     { font-size:0.8rem; border-color:rgba(255,255,255,.5); }
+
+/* Cards */
+.theatre-card         { background:#fff; border-radius:14px; border:1px solid rgba(27,42,74,.1); transition:transform .22s,box-shadow .22s; height:100%; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 2px 12px rgba(27,42,74,.06); }
+.theatre-card:hover   { transform:translateY(-5px); box-shadow:0 12px 32px rgba(27,42,74,.14); }
+.theatre-card-accent  { height:4px; background:linear-gradient(90deg,#f0c040,#c9a227); }
+.theatre-card-body    { padding:22px 24px 16px; flex:1; }
+.theatre-card-footer  { padding:0 24px 22px; }
+.theatre-name         { color:#1a1a2e; font-weight:700; font-size:1.05rem; margin-bottom:14px; }
+.theatre-info         { color:#4a5568; font-size:0.84rem; margin-bottom:8px; display:flex; align-items:flex-start; gap:4px; }
+.view-shows-btn       { width:100%; font-weight:700; font-size:0.8rem; letter-spacing:1px; padding:10px 20px; border-radius:8px; }
+.view-shows-btn:hover { transform:translateY(-1px); box-shadow:0 4px 14px rgba(240,192,64,.4); }
+
+/* Skeletons */
+.theatre-card-skeleton, .movie-card-skeleton { border-radius:14px; background:linear-gradient(90deg,#e8edf5 25%,#d0d9ea 50%,#e8edf5 75%); background-size:200% 100%; animation:shimmer 1.4s infinite; }
+.theatre-card-skeleton { height:220px; }
+.movie-card-skeleton   { height:300px; }
+@keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+
+/* Empty/Error */
+.theatre-empty-state  { display:flex; flex-direction:column; align-items:center; justify-content:center; padding:70px 20px; text-align:center; gap:12px; }
+.theatre-empty-state i { font-size:3rem; color:#b0bec5; }
+.theatre-empty-state h6 { font-size:1.1rem; font-weight:600; color:#2d3748; margin:0; }
+.theatre-empty-state p  { font-size:0.88rem; color:#718096; margin:0; }
+
+/* SecondNavbar search */
+.theatre-searchbar-wrap { min-width:260px; max-width:340px; }
+.theatre-navbar-search-group { border:1px solid rgba(255,255,255,.5); border-radius:6px; overflow:hidden; }
+.theatre-navbar-search-group:focus-within { border-color:#fff; box-shadow:0 0 0 2px rgba(255,255,255,.15); }
+.theatre-search-clear { background:#152238; border:none; color:#7a8fb5; padding:0 10px; cursor:pointer; }
+.theatre-search-clear:hover { color:#f0c040; }
