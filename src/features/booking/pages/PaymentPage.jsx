@@ -16,6 +16,7 @@ import {
   clearPaymentState,
 } from '../../../store/payment/paymentSlice'
 import '../../../assets/styles/bookingcss.css'
+import api from '../../../utils/axiosInstance'
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -31,25 +32,18 @@ function fmtDate(d) {
   })
 }
 
-// ─── Static coupons (display only — validation is backend-driven) ─────────────
-const AVAILABLE_COUPONS = [
-  { code: 'CINE20',    desc: 'Get 20% off on your booking. Max discount ₹100.' },
-  { code: 'FIRST50',   desc: '₹50 off on your first booking this month.' },
-  { code: 'WEEKEND30', desc: '30% off on weekend shows. Max discount ₹80.' },
-]
-
 // ─── Payment modes matching backend PaymentMode enum ─────────────────────────
 const PAYMENT_MODES = [
   { value: 'UPI',  label: 'UPI',                icon: 'bi-phone' },
   { value: 'CARD', label: 'DEBIT / CREDIT CARD', icon: 'bi-credit-card' },
 ]
 
-// ─── Page ──────────────────────────────────────────────────────────────────────
+// ─── Page ─────────────────────────────────────────────────────────────────────
 export default function PaymentPage() {
-  const dispatch        = useDispatch()
-  const navigate        = useNavigate()
-  const location        = useLocation()
-  const { user }        = useAuth()
+  const dispatch         = useDispatch()
+  const navigate         = useNavigate()
+  const location         = useLocation()
+  const { user }         = useAuth()
   const { openCheckout } = useRazorpay()
 
   // ── Booking context passed from SeatSelectionPage ─────────────────────────
@@ -64,32 +58,48 @@ export default function PaymentPage() {
     screenName      = '',
     showDate        = '',
     startTime       = '',
-    heldSeatIds     = [],   // showSeatIds → passed to createBooking
-    seatNumbers     = [],   // for display
-    selectedSeats   = [],   // [{ showSeatId, seatNumber, seatType, price }]
+    heldSeatIds     = [],
+    seatNumbers     = [],
+    selectedSeats   = [],
     subtotal        = 0,
     total           = 0,
   } = location.state || {}
 
   // ── Redux state ───────────────────────────────────────────────────────────
   const {
-    booking,            bookingLoading,      bookingError,
-    initiated,          initiateLoading,     initiateError,
-    razorpayOrder,      razorpayOrderLoading, razorpayOrderError,
-    verifyLoading,      verifyError,
-    coupon,             couponLoading,       couponError,
+    booking,         bookingLoading,       bookingError,
+    initiated,       initiateLoading,      initiateError,
+    razorpayOrder,   razorpayOrderLoading, razorpayOrderError,
+    verifyLoading,   verifyError,
+    coupon,          couponLoading,        couponError,
   } = useSelector(s => s.payment)
 
   // ── Local UI state ────────────────────────────────────────────────────────
-  const [paymentMode, setPaymentMode] = useState('UPI')
-  const [couponInput, setCouponInput] = useState('')
-  const [step, setStep]               = useState('idle')
-  // idle | booking | initiating | ordering | checkout | verifying | done | failed
+  const [paymentMode,      setPaymentMode]      = useState('UPI')
+  const [couponInput,      setCouponInput]      = useState('')
+  const [step,             setStep]             = useState('idle')
+  const [availableCoupons, setAvailableCoupons] = useState([])
+  const [couponsLoading,   setCouponsLoading]   = useState(true)
+  // step: idle | booking | initiating | ordering | checkout | verifying | done | failed
 
   // ── Derived amounts ───────────────────────────────────────────────────────
   const gstAmount   = Math.round(subtotal * 0.18)
-  const discount    = coupon?.discountAmount  ?? 0
-  const finalAmount = coupon?.finalAmount     ?? total
+  const discount    = coupon?.discountAmount ?? 0
+  const finalAmount = coupon?.finalAmount   ?? total
+
+  // ── Fetch active coupons from backend ─────────────────────────────────────
+  useEffect(() => {
+    setCouponsLoading(true)
+    api.get('/api/coupons/active')
+      .then(res => {
+        if (res?.data?.data) setAvailableCoupons(res.data.data)
+      })
+      .catch(() => {
+        // Silently fail — coupons section just shows empty
+        setAvailableCoupons([])
+      })
+      .finally(() => setCouponsLoading(false))
+  }, [])
 
   // ── Cleanup on unmount ────────────────────────────────────────────────────
   useEffect(() => () => { dispatch(clearPaymentState()) }, [])
@@ -99,9 +109,9 @@ export default function PaymentPage() {
     if (booking && step === 'booking') {
       setStep('initiating')
       dispatch(initiatePaymentThunk({
-        bookingId:   booking.bookingId,
+        bookingId:  booking.bookingId,
         paymentMode,
-        couponCode:  coupon?.couponCode || null,
+        couponCode: coupon?.couponCode || null,
       }))
     }
   }, [booking])
@@ -154,7 +164,7 @@ export default function PaymentPage() {
         navigate('/booking/confirmation', {
           state: {
             bookingId:   booking?.bookingId,
-            movieName,  posterUrl, language, ageRating,
+            movieName,   posterUrl, language, ageRating,
             theatreName, screenName, showDate, startTime,
             seatNumbers,
             subtotal,
@@ -225,8 +235,10 @@ export default function PaymentPage() {
                 <i className={`bi ${mode.icon} me-2`}></i>
                 {mode.label}
                 {paymentMode === mode.value && (
-                  <i className="bi bi-check-circle-fill ms-auto"
-                     style={{ color: '#1b2a4a', fontSize: '0.9rem' }}></i>
+                  <i
+                    className="bi bi-check-circle-fill ms-auto"
+                    style={{ color: '#1b2a4a', fontSize: '0.9rem' }}
+                  />
                 )}
               </div>
             ))}
@@ -299,7 +311,7 @@ export default function PaymentPage() {
                   </p>
                   {(language || ageRating) && (
                     <p style={{ ...styles.movieSub, marginTop: 4 }}>
-                      {language && <span className="seat-tag me-1">{language}</span>}
+                      {language  && <span className="seat-tag me-1">{language}</span>}
                       {ageRating && <span className="seat-tag">{ageRating}</span>}
                     </p>
                   )}
@@ -332,7 +344,7 @@ export default function PaymentPage() {
                 </>
               )}
 
-              {/* Pricing summary */}
+              {/* Pricing rows */}
               <div className="ticket-price-row">
                 <span style={styles.priceLabel}>Ticket Price</span>
                 <span style={styles.priceValue}>₹ {subtotal}</span>
@@ -415,31 +427,47 @@ export default function PaymentPage() {
             </div>
           </div>
 
-          {/* ── RIGHT: coupons + pay button ── */}
+          {/* ── RIGHT: live coupons + pay button ── */}
           <div className="col-md-4">
             <p style={styles.sectionTitle}>Available Coupons</p>
 
-            {AVAILABLE_COUPONS.map(c => (
-              <div
-                key={c.code}
-                className="coupon-card"
-                onClick={() => !isProcessing && handleCouponCardClick(c.code)}
-                style={{ cursor: isProcessing ? 'default' : 'pointer' }}
-              >
-                <p className="coupon-code">{c.code}</p>
-                <p className="coupon-desc">{c.desc}</p>
+            {couponsLoading ? (
+              <div style={{ textAlign: 'center', padding: '16px 0' }}>
+                <span className="spinner-border spinner-border-sm"
+                      style={{ color: '#1b2a4a' }}></span>
               </div>
-            ))}
+            ) : availableCoupons.length === 0 ? (
+              <p style={{ color: '#9a9490', fontSize: '0.8rem', marginBottom: 12 }}>
+                No coupons available right now.
+              </p>
+            ) : (
+              availableCoupons.map(c => (
+                <div
+                  key={c.couponCode}
+                  className="coupon-card"
+                  onClick={() => !isProcessing && handleCouponCardClick(c.couponCode)}
+                  style={{ cursor: isProcessing ? 'default' : 'pointer' }}
+                >
+                  <p className="coupon-code">{c.couponCode}</p>
+                  <p className="coupon-desc">{c.description}</p>
+                  {c.minBookingAmount > 0 && (
+                    <p style={{ fontSize: '0.68rem', color: '#9a9490', margin: 0 }}>
+                      Min. booking ₹{c.minBookingAmount}
+                    </p>
+                  )}
+                </div>
+              ))
+            )}
 
             <button
               className="btn w-100 mt-3 book-pay-btn"
               style={{
                 ...styles.navyBtn,
-                padding: '12px',
-                fontSize: '0.95rem',
-                fontWeight: 700,
+                padding:       '12px',
+                fontSize:      '0.95rem',
+                fontWeight:    700,
                 letterSpacing: '1px',
-                borderRadius: 8,
+                borderRadius:  8,
                 opacity: (isProcessing || heldSeatIds.length === 0) ? 0.65 : 1,
               }}
               onClick={handlePayNow}
@@ -468,7 +496,7 @@ export default function PaymentPage() {
   )
 }
 
-// ─── Inline styles — all navy/beige, zero yellow ──────────────────────────────
+// ─── Inline styles ────────────────────────────────────────────────────────────
 const styles = {
   sectionTitle: {
     color: '#1a1a2e', fontWeight: 700, fontSize: '1rem', marginBottom: 16,

@@ -1,12 +1,10 @@
 import { useState } from 'react'
-import { useDispatch, useSelector } from 'react-redux'
-import { forgotPasswordThunk } from '../../../store/auth/authThunks'
-import { useToast } from '../../../context/ToastContext'   // ← 1. IMPORT
+import { useAuth } from '../../../context/AuthContext'
+import { useToast } from '../../../context/ToastContext'
 
 export default function ForgotPasswordStepReset({ email, onSuccess, onBack }) {
-  const dispatch = useDispatch()
-  const toast    = useToast()                              // ← 2. GET TOAST
-  const { loading } = useSelector(s => s.auth)
+  const { forgotPassword, loading } = useAuth()
+  const toast = useToast()
 
   const [newPass,     setNewPass]     = useState('')
   const [confirmPass, setConfirmPass] = useState('')
@@ -17,26 +15,21 @@ export default function ForgotPasswordStepReset({ email, onSuccess, onBack }) {
   async function handleSubmit(ev) {
     ev.preventDefault()
     const e = {}
-    if (!newPass)                    e.newPass     = 'Field cannot be empty.'
-    else if (newPass.length < 8)     e.newPass     = 'Minimum 8 characters required.'
-    if (!confirmPass)                e.confirmPass = 'Field cannot be empty.'
+    if (!newPass)                     e.newPass     = 'Field cannot be empty.'
+    else if (newPass.length < 8)      e.newPass     = 'Minimum 8 characters required.'
+    if (!confirmPass)                 e.confirmPass = 'Field cannot be empty.'
     else if (confirmPass !== newPass) e.confirmPass = "Passwords don't match."
 
-    if (Object.keys(e).length) {
-      setErrors(e)
-      toast.error('Please fix the errors before submitting.')  // ← 3a. VALIDATION FAIL
-      return
-    }
+    if (Object.keys(e).length) { setErrors(e); return }
 
     setErrors({})
-    const result = await dispatch(forgotPasswordThunk({ email, newPassword: newPass }))
+    const result = await forgotPassword(email, newPass)
 
-    if (forgotPasswordThunk.fulfilled.match(result)) {
-      toast.success('Password reset successfully! Please log in.')  // ← 3b. SUCCESS
+    if (result.success) {
+      toast.success('Password reset successfully! Please log in.')
       onSuccess()
     } else {
-      const msg = result.payload || 'Something went wrong. Please try again.'
-      toast.error(msg)                                              // ← 3c. API ERROR
+      toast.error(result.error || 'Something went wrong. Please try again.')
     }
   }
 
@@ -45,8 +38,6 @@ export default function ForgotPasswordStepReset({ email, onSuccess, onBack }) {
       <p className="text-center mb-3" style={{ color: '#3a3a3a', fontSize: '0.88rem' }}>
         OTP verified! Set your new password.
       </p>
-
-      {/* apiError div is REMOVED — toast replaces it */}
 
       <div className="input-icon mb-3">
         <i className="bi bi-lock-fill"></i>
@@ -68,13 +59,15 @@ export default function ForgotPasswordStepReset({ email, onSuccess, onBack }) {
         {errors.confirmPass && <div className="invalid-msg" style={{ display: 'block' }}>{errors.confirmPass}</div>}
       </div>
 
-      <button type="submit" className="btn btn-warning w-100 mb-2" disabled={loading}>
-        {loading ? <span className="spinner-border spinner-border-sm me-2"></span> : null}
-        Reset Password
-      </button>
-      <button type="button" className="btn btn-outline-secondary w-100" onClick={onBack}>
-        <i className="bi bi-arrow-left me-2"></i>Back
-      </button>
+      <div className="d-flex flex-column align-items-center gap-2">
+        <button type="submit" className="btn btn-warning px-4" disabled={loading}>
+          {loading ? <span className="spinner-border spinner-border-sm me-2"></span> : null}
+          Reset Password
+        </button>
+        <button type="button" className="btn btn-outline-secondary px-4" onClick={onBack}>
+          <i className="bi bi-arrow-left me-2"></i>Back
+        </button>
+      </div>
     </form>
   )
 }

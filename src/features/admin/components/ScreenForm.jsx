@@ -1,21 +1,5 @@
 import ScreenCascadeSelector from './ScreenCascadeSelector'
 
-/**
- * ScreenForm — controlled form for Add / Edit screen.
- *
- * Props:
- *   values    — { screenName, totalSeats, theatreId (number|'') }
- *   onChange(field, value)
- *   errors    — { screenName?, totalSeats?, theatreId? }
- *   theatres  — AdminTheatreResponseDTO[] (ACTIVE, from hook)
- *   cities    — AdminCityResponseDTO[]    (ACTIVE, from hook)
- *   isEdit    — boolean (hides cascade on edit — theatre can't change)
- *
- * Validation rules mirroring backend:
- *   screenName  — required, max 50 chars
- *   totalSeats  — required, integer, 1–500
- *   theatreId   — required (only on add)
- */
 export default function ScreenForm({
   values,
   onChange,
@@ -26,7 +10,6 @@ export default function ScreenForm({
 }) {
   return (
     <>
-      {/* ── Theatre cascade (hidden on edit — theatre can't be changed) ── */}
       {!isEdit && (
         <ScreenCascadeSelector
           theatres={theatres}
@@ -37,7 +20,6 @@ export default function ScreenForm({
         />
       )}
 
-      {/* ── On edit: show which theatre this screen belongs to (read-only) ── */}
       {isEdit && values.theatreName && (
         <div style={{
           background: 'var(--beige)', borderRadius: 8,
@@ -45,7 +27,9 @@ export default function ScreenForm({
           fontSize: '.82rem', color: 'var(--muted)',
         }}>
           <i className="bi bi-building me-2"></i>
-          Theatre: <strong style={{ color: 'var(--text)' }}>{values.theatreName}</strong>
+          Theatre: <strong style={{ color: 'var(--text)' }}>
+            {values.theatreName}
+          </strong>
           <span style={{ marginLeft: 8, fontSize: '.72rem' }}>
             (Theatre cannot be changed after creation)
           </span>
@@ -56,7 +40,9 @@ export default function ScreenForm({
 
         {/* Screen Name */}
         <div className="form-group">
-          <label className="flabel">Screen Name</label>
+          <label className="flabel">
+            Screen Name <span className="req">*</span>
+          </label>
           <input
             className={`fctl${errors.screenName ? ' err' : ''}`}
             placeholder="e.g. Screen 1"
@@ -72,7 +58,9 @@ export default function ScreenForm({
 
         {/* Total Seats */}
         <div className="form-group">
-          <label className="flabel">Total Seats</label>
+          <label className="flabel">
+            Total Seats <span className="req">*</span>
+          </label>
           <input
             className={`fctl${errors.totalSeats ? ' err' : ''}`}
             type="number"
@@ -87,6 +75,30 @@ export default function ScreenForm({
             : <span className="fhint">Between 1 and 500</span>
           }
         </div>
+
+        {/* Seats Per Row — only on add, can't change after creation */}
+        {!isEdit && (
+          <div className="form-group">
+            <label className="flabel">
+              Seats Per Row <span className="req">*</span>
+            </label>
+            <input
+              className={`fctl${errors.seatsPerRow ? ' err' : ''}`}
+              type="number"
+              min={5}
+              max={30}
+              placeholder="e.g. 10"
+              value={values.seatsPerRow ?? 10}
+              onChange={e => onChange('seatsPerRow', e.target.value)}
+            />
+            {errors.seatsPerRow
+              ? <span className="ferr show">{errors.seatsPerRow}</span>
+              : <span className="fhint">
+                  Seats per row (5–30). Rows will be named A, B, C…
+                </span>
+            }
+          </div>
+        )}
 
       </div>
     </>

@@ -46,7 +46,6 @@ function CouponStatusBadge({ active, expired }) {
 function validate(values, isEdit) {
   const e = {}
 
-  /* couponCode — add only, required, max 50, alphanumeric uppercase */
   if (!isEdit) {
     const code = (values.couponCode || '').trim()
     if (!code) {
@@ -56,17 +55,14 @@ function validate(values, isEdit) {
     }
   }
 
-  /* description — optional, max 255 */
   if (values.description && values.description.length > 255) {
     e.description = 'Description must not exceed 255 characters.'
   }
 
-  /* discountType — required */
   if (!values.discountType) {
     e.discountType = 'Discount type is required.'
   }
 
-  /* discountValue — required, min 1; if PERCENTAGE max 100 */
   const dv = Number(values.discountValue)
   if (values.discountValue === '' || values.discountValue === null || values.discountValue === undefined) {
     e.discountValue = 'Discount value is required.'
@@ -76,25 +72,21 @@ function validate(values, isEdit) {
     e.discountValue = 'Percentage discount cannot exceed 100.'
   }
 
-  /* minBookingAmount — required, min 0 */
   const mba = Number(values.minBookingAmount)
   if (values.minBookingAmount === '' || isNaN(mba) || mba < 0) {
     e.minBookingAmount = 'Minimum booking amount must be 0 or more.'
   }
 
-  /* maxDiscountAmount — optional, if provided must be >= 0 */
   if (values.maxDiscountAmount !== '' && values.maxDiscountAmount != null) {
     const mda = Number(values.maxDiscountAmount)
     if (isNaN(mda) || mda < 0) e.maxDiscountAmount = 'Must be 0 or more.'
   }
 
-  /* usageLimit — required, min 1 */
   const ul = Number(values.usageLimit)
   if (!values.usageLimit || isNaN(ul) || ul < 1 || !Number.isInteger(ul)) {
     e.usageLimit = 'Usage limit must be a whole number of at least 1.'
   }
 
-  /* expiryDate — required, must be future */
   if (!values.expiryDate) {
     e.expiryDate = 'Expiry date is required.'
   } else if (new Date(values.expiryDate) <= new Date()) {
@@ -157,7 +149,7 @@ export default function AdminCouponPage() {
       const matchQ = !q || c.couponCode?.toLowerCase().includes(q)
                        || c.description?.toLowerCase().includes(q)
       const matchS = !filterStatus
-        || (filterStatus === 'ACTIVE'   && c.isActive)
+        || (filterStatus === 'ACTIVE'   &&  c.isActive)
         || (filterStatus === 'INACTIVE' && !c.isActive)
       return matchQ && matchS
     })
@@ -238,11 +230,14 @@ export default function AdminCouponPage() {
     }
   }
 
-  /* ── confirm toggle ── */
+  /* ── confirm toggle — always read fresh status from coupons array ── */
   async function handleConfirmToggle() {
     if (!toggleTarget) return
     setToggling(true)
-    const result = await toggleStatus(toggleTarget.couponId, toggleTarget.isActive)
+    // Read the latest value from the coupons array to avoid stale state bugs
+    const fresh = coupons.find(c => c.couponId === toggleTarget.couponId)
+    const currentActive = fresh ? fresh.isActive : toggleTarget.isActive
+    const result = await toggleStatus(toggleTarget.couponId, currentActive)
     setToggling(false)
     setConfirmModal(false)
     if (result.ok) {

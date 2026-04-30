@@ -32,7 +32,6 @@ export default function AdminFormModal({
       onClick={handleBackdrop}
     >
       <div className={`adm-modal ${sizeClass}`}>
-        {/* Header */}
         <div className="adm-modal-hd">
           <div className="adm-modal-title">{title}</div>
           <button className="adm-modal-close" onClick={onClose}>
@@ -40,14 +39,9 @@ export default function AdminFormModal({
           </button>
         </div>
 
-        {/* Body */}
         <div>{children}</div>
 
-        {/* Footer */}
         <div className="adm-modal-ft">
-          <button className="btn btn-outline" onClick={onClose} disabled={saving}>
-            Cancel
-          </button>
           {onSubmit && (
             <button className="btn btn-primary" onClick={onSubmit} disabled={saving}>
               {saving && (

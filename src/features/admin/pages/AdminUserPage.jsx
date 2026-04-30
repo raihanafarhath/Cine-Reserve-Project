@@ -18,14 +18,14 @@ const PER_PAGE = 10
 
 const EMPTY_ADD = {
   fullName: '', email: '', password: '',
-  phoneNumber: '', gender: '', roleId: 2,
+  phoneNumber: '', gender: 'MALE', roleId: 3,
   dateOfBirth: '',
 }
 
 const EMPTY_EDIT = {
   fullName: '', phoneNumber: '', gender: '',
-  roleId: 2, dateOfBirth: '',
-  // ✅ No status field here — status is managed only via the dedicated toggle button
+  dateOfBirth: '',
+  // ✅ No roleId here — role cannot be changed after creation
 }
 
 /* ── helpers ── */
@@ -83,17 +83,22 @@ function validateAdd(v) {
   if (!v.roleId)
     e.roleId = 'Please select a role.'
 
-  if (v.dateOfBirth) {
-    const dob = new Date(v.dateOfBirth)
-    const minAge = new Date()
-    minAge.setFullYear(minAge.getFullYear() - 10)
-    if (dob > minAge)
-      e.dateOfBirth = 'User must be at least 10 years old.'
-    const maxAge = new Date()
-    maxAge.setFullYear(maxAge.getFullYear() - 100)
-    if (dob < maxAge)
-      e.dateOfBirth = 'Enter a valid date of birth.'
-  }
+  if (!v.dateOfBirth) {
+  e.dateOfBirth = 'Date of birth is required.'
+} else {
+  const dob = new Date(v.dateOfBirth)
+  const minAge = new Date()
+  minAge.setFullYear(minAge.getFullYear() - 10)
+
+  if (dob > minAge)
+    e.dateOfBirth = 'User must be at least 10 years old.'
+
+  const maxAge = new Date()
+  maxAge.setFullYear(maxAge.getFullYear() - 100)
+
+  if (dob < maxAge)
+    e.dateOfBirth = 'Enter a valid date of birth.'
+}
 
   return e
 }
@@ -110,25 +115,29 @@ function validateEdit(v) {
   else if (!/^[a-zA-Z\s'.'-]+$/.test(v.fullName.trim()))
     e.fullName = 'Full name can only contain letters, spaces, and apostrophes.'
 
-  if (v.phoneNumber?.trim()) {
-    if (!/^[0-9]{10,15}$/.test(v.phoneNumber.trim()))
-      e.phoneNumber = 'Enter a valid number — 10 to 15 digits, no spaces or symbols.'
-  }
+  if (!v.phoneNumber?.trim())
+    e.phoneNumber = 'Phone number is required.'
+  else if (!/^[0-9]{10,15}$/.test(v.phoneNumber.trim()))
+    e.phoneNumber = 'Enter a valid number — 10 to 15 digits, no spaces or symbols.'
 
-  if (!v.roleId)
-    e.roleId = 'Please select a role.'
+  // ✅ No roleId validation on edit — role cannot be changed
 
-  if (v.dateOfBirth) {
-    const dob = new Date(v.dateOfBirth)
-    const minAge = new Date()
-    minAge.setFullYear(minAge.getFullYear() - 10)
-    if (dob > minAge)
-      e.dateOfBirth = 'User must be at least 10 years old.'
-    const maxAge = new Date()
-    maxAge.setFullYear(maxAge.getFullYear() - 100)
-    if (dob < maxAge)
-      e.dateOfBirth = 'Enter a valid date of birth.'
-  }
+  if (!v.dateOfBirth) {
+  e.dateOfBirth = 'Date of birth is required.'
+} else {
+  const dob = new Date(v.dateOfBirth)
+  const minAge = new Date()
+  minAge.setFullYear(minAge.getFullYear() - 10)
+
+  if (dob > minAge)
+    e.dateOfBirth = 'User must be at least 10 years old.'
+
+  const maxAge = new Date()
+  maxAge.setFullYear(maxAge.getFullYear() - 100)
+
+  if (dob < maxAge)
+    e.dateOfBirth = 'Enter a valid date of birth.'
+}
 
   return e
 }
@@ -141,10 +150,10 @@ export default function AdminUserPage() {
   } = useUserAdmin()
 
   /* ── filter state ── */
-  const [search,        setSearch]       = useState(searchParams.get('q') || '')
-  const [filterRole,    setFilterRole]   = useState('')
-  const [filterStatus,  setFilterStatus] = useState('')
-  const [page,          setPage]         = useState(1)
+  const [search,       setSearch]       = useState(searchParams.get('q') || '')
+  const [filterRole,   setFilterRole]   = useState('')
+  const [filterStatus, setFilterStatus] = useState('')
+  const [page,         setPage]         = useState(1)
 
   /* ── modal state ── */
   const [addModal,     setAddModal]     = useState(false)
@@ -169,11 +178,11 @@ export default function AdminUserPage() {
   const filtered = useMemo(() => {
     const q = search.toLowerCase().trim()
     return users.filter(u => {
-      const matchQ  = !q || u.fullName?.toLowerCase().includes(q)
-                         || u.email?.toLowerCase().includes(q)
-                         || u.phoneNumber?.includes(q)
-      const matchR  = !filterRole   || u.role?.toUpperCase() === filterRole
-      const matchS  = !filterStatus || String(u.status)       === filterStatus
+      const matchQ = !q || u.fullName?.toLowerCase().includes(q)
+                       || u.email?.toLowerCase().includes(q)
+                       || u.phoneNumber?.includes(q)
+      const matchR = !filterRole   || u.role?.toUpperCase() === filterRole
+      const matchS = !filterStatus || String(u.status)       === filterStatus
       return matchQ && matchR && matchS
     })
   }, [users, search, filterRole, filterStatus])
@@ -207,9 +216,8 @@ export default function AdminUserPage() {
       fullName:    user.fullName    || '',
       phoneNumber: user.phoneNumber || '',
       gender:      user.gender      || '',
-      roleId:      user.roleId      || 2,
       dateOfBirth: fmtDate(user.dateOfBirth) === '—' ? '' : fmtDate(user.dateOfBirth),
-      // ✅ No status — status is managed via the dedicated block/activate button only
+      // ✅ No roleId — role cannot be changed after creation
     })
     setFormErrors({})
     setEditTarget(user)
@@ -223,7 +231,6 @@ export default function AdminUserPage() {
   }
 
   /* ── open toggle confirm ── */
-  // ✅ Always get the freshest version of the user from the users array
   function openToggle(user) {
     const fresh = users.find(u => u.userId === user.userId) || user
     setToggleTarget(fresh)
@@ -260,12 +267,11 @@ export default function AdminUserPage() {
     const errs = validateEdit(editForm)
     if (Object.keys(errs).length) { setFormErrors(errs); return }
 
-    // ✅ No status in payload — backend AdminUserUpdateRequestDTO has no status field
+    // ✅ No roleId in payload — role is locked after creation
     const payload = {
       fullName:    editForm.fullName.trim(),
       phoneNumber: editForm.phoneNumber?.trim() || null,
       gender:      editForm.gender || null,
-      roleId:      Number(editForm.roleId),
       dateOfBirth: editForm.dateOfBirth || null,
     }
 
@@ -282,7 +288,6 @@ export default function AdminUserPage() {
   async function handleConfirmToggle() {
     if (!toggleTarget) return
     setToggling(true)
-    // ✅ Re-fetch freshest status from users array right before the API call
     const fresh = users.find(u => u.userId === toggleTarget.userId) || toggleTarget
     const result = await toggleStatus(fresh.userId, String(fresh.status))
     setToggling(false)
@@ -303,9 +308,9 @@ export default function AdminUserPage() {
     { label: 'Status',        value: <AdminStatusBadge status={String(viewTarget.status)} /> },
     { label: 'Full Name',     value: viewTarget.fullName },
     { label: 'Role',          value: roleBadge(viewTarget.role) },
-    { label: 'Email',         value: viewTarget.email,              full: true },
-    { label: 'Phone',         value: viewTarget.phoneNumber        || '—' },
-    { label: 'Gender',        value: viewTarget.gender             || '—' },
+    { label: 'Email',         value: viewTarget.email,             full: true },
+    { label: 'Phone',         value: viewTarget.phoneNumber       || '—' },
+    { label: 'Gender',        value: viewTarget.gender            || '—' },
     { label: 'Date of Birth', value: fmtDate(viewTarget.dateOfBirth) },
     { label: 'Last Login',    value: fmtDateTime(viewTarget.lastLogin) },
     { label: 'Joined On',     value: fmtDateTime(viewTarget.createdAt) },
@@ -372,9 +377,10 @@ export default function AdminUserPage() {
                 type: 'select', id: 'role',
                 value: filterRole, onChange: resetPage(setFilterRole),
                 options: [
-                  { label: 'All Roles',  value: '' },
-                  { label: 'Customer',   value: 'CUSTOMER' },
-                  { label: 'Admin',      value: 'ADMIN' },
+                  { label: 'All Roles',     value: '' },
+                  { label: 'Customer',      value: 'CUSTOMER' },
+                  { label: 'Front Officer', value: 'FRONT_OFFICER' },
+                  { label: 'Admin',         value: 'ADMIN' },
                 ],
               },
               {

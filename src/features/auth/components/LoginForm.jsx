@@ -1,55 +1,46 @@
 import { useState } from 'react'
-import { useDispatch, useSelector } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
-import { loginThunk } from '../../../store/auth/authThunks'
-import { clearError } from '../../../store/auth/authSlice'
+import { useAuth } from '../../../context/AuthContext'
 import { useToast } from '../../../context/ToastContext'
 
 export default function LoginForm({ onSwitchToSignup, onSwitchToForgot, onClose }) {
-  const dispatch = useDispatch()
-  const navigate = useNavigate()
-  const toast    = useToast()
-  const { loading, error } = useSelector(s => s.auth)
+  const navigate           = useNavigate()
+  const { login, loading } = useAuth()
+  const toast              = useToast()
 
   const [email,    setEmail]    = useState('')
   const [password, setPassword] = useState('')
   const [showPass, setShowPass] = useState(false)
   const [errors,   setErrors]   = useState({})
   const [touched,  setTouched]  = useState({})
+  const [apiError, setApiError] = useState('')
 
-  // ── Validation rules ──────────────────────────────────────────────────────
   function validate(fields = {}) {
     const em = fields.email    ?? email
     const pw = fields.password ?? password
     const e  = {}
-
-    // Email
     if (!em.trim())
       e.email = 'Email is required.'
     else if (em.trim().length > 254)
       e.email = 'Email address is too long.'
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em.trim()))
       e.email = 'Please enter a valid email address.'
-
-    // Password
     if (!pw)
       e.password = 'Password is required.'
     else if (pw.length < 8)
       e.password = 'Password must be at least 8 characters.'
-
     return e
   }
 
-  // Live validation on blur
   function handleBlur(field) {
     setTouched(prev => ({ ...prev, [field]: true }))
     const e = validate()
     setErrors(prev => ({ ...prev, [field]: e[field] || null }))
   }
 
-  // Live validation on change (only after field has been touched)
   function handleEmailChange(val) {
     setEmail(val)
+    setApiError('')
     if (touched.email) {
       const e = validate({ email: val })
       setErrors(prev => ({ ...prev, email: e.email || null }))
@@ -58,41 +49,31 @@ export default function LoginForm({ onSwitchToSignup, onSwitchToForgot, onClose 
 
   function handlePasswordChange(val) {
     setPassword(val)
+    setApiError('')
     if (touched.password) {
       const e = validate({ password: val })
       setErrors(prev => ({ ...prev, password: e.password || null }))
     }
   }
 
-  // ── Submit ────────────────────────────────────────────────────────────────
   async function handleSubmit(ev) {
     ev.preventDefault()
-    dispatch(clearError())
-
-    // Mark all fields as touched so errors show
+    setApiError('')
     setTouched({ email: true, password: true })
     const e = validate()
-    if (Object.keys(e).length) {
-      setErrors(e)
-      toast.error('Please fix the errors before submitting.')
-      return
-    }
-
+    if (Object.keys(e).length) { setErrors(e); return }
     setErrors({})
 
-    const result = await dispatch(loginThunk({ email: email.trim(), password }))
+    const result = await login(email.trim(), password)
 
-    if (loginThunk.fulfilled.match(result)) {
+    if (result.success) {
       toast.success('Welcome back! Logged in successfully.')
       onClose?.()
-      const role = result.payload.role
       setTimeout(() => {
-        navigate(role === 'ADMIN' ? '/admin/dashboard' : '/home')
+        navigate(result.user.role === 'ADMIN' ? '/admin/dashboard' : '/home')
       }, 0)
     } else {
-      // Error message comes from Redux (set by the thunk/slice)
-      const msg = result.payload || 'Login failed. Please check your credentials.'
-      toast.error(msg)
+      setApiError(result.error || 'Invalid email or password. Please try again.')
     }
   }
 
@@ -101,20 +82,25 @@ export default function LoginForm({ onSwitchToSignup, onSwitchToForgot, onClose 
       <div className="text-center mb-4">
         <img
           src="https://res.cloudinary.com/dbesqb2nu/image/upload/q_auto/f_auto/v1776238234/logo_oqwvnu.png"
-          height="45"
-          alt="logo"
+          height="45" alt="logo"
         />
         <h4 className="mt-3" style={{ color: '#1a1a2e' }}>WELCOME BACK</h4>
       </div>
 
-      {/* Email */}
+      {apiError && (
+        <div className="alert py-2 mb-3" style={{
+          background: '#fff0f0', border: '1px solid #dc3545',
+          borderRadius: 8, color: '#dc3545', fontSize: '0.85rem'
+        }}>
+          <i className="bi bi-exclamation-triangle-fill me-2"></i>{apiError}
+        </div>
+      )}
+
       <div className="input-icon mb-3">
         <i className="bi bi-envelope-fill"></i>
         <input
-          type="email"
-          placeholder="Enter your email"
-          value={email}
-          onChange={e => handleEmailChange(e.target.value)}
+          type="email" placeholder="Enter your email"
+          value={email} onChange={e => handleEmailChange(e.target.value)}
           onBlur={() => handleBlur('email')}
           style={{ borderColor: errors.email ? '#dc3545' : '' }}
           autoComplete="email"
@@ -126,14 +112,11 @@ export default function LoginForm({ onSwitchToSignup, onSwitchToForgot, onClose 
         )}
       </div>
 
-      {/* Password */}
       <div className="input-icon mb-2">
         <i className="bi bi-lock-fill"></i>
         <input
-          type={showPass ? 'text' : 'password'}
-          placeholder="Enter your password"
-          value={password}
-          onChange={e => handlePasswordChange(e.target.value)}
+          type={showPass ? 'text' : 'password'} placeholder="Enter your password"
+          value={password} onChange={e => handlePasswordChange(e.target.value)}
           onBlur={() => handleBlur('password')}
           style={{ borderColor: errors.password ? '#dc3545' : '' }}
           autoComplete="current-password"
@@ -150,32 +133,27 @@ export default function LoginForm({ onSwitchToSignup, onSwitchToForgot, onClose 
       </div>
 
       <div className="text-end mb-3">
-        <a
-          href="#"
-          className="text-warning"
-          style={{ fontSize: '0.85rem' }}
-          onClick={e => { e.preventDefault(); onSwitchToForgot?.() }}
-        >
+        <a href="#" className="text-warning" style={{ fontSize: '0.85rem' }}
+          onClick={e => { e.preventDefault(); onSwitchToForgot?.() }}>
           Forgot Password?
         </a>
       </div>
 
-      <button type="submit" className="btn btn-warning w-100 mb-2" disabled={loading}>
-        {loading && <span className="spinner-border spinner-border-sm me-2"></span>}
-        Login
-      </button>
-
-      <button
-        type="button"
-        className="btn btn-outline-secondary w-100 mb-3"
-        onClick={onClose}
-      >
-        <i className="bi bi-arrow-left me-2"></i>Back to Home
-      </button>
+      <div className="d-flex justify-content-center mb-3">
+        <button
+          type="submit" className="btn btn-warning"
+          style={{ minWidth: '140px', paddingLeft: '2rem', paddingRight: '2rem' }}
+          disabled={loading}
+        >
+          {loading && <span className="spinner-border spinner-border-sm me-2"></span>}
+          Login
+        </button>
+      </div>
 
       <p className="text-center mb-0" style={{ color: '#3a3a3a', fontSize: '0.88rem' }}>
         Don&apos;t have an account?{' '}
-        <a href="#" className="text-warning" onClick={e => { e.preventDefault(); onSwitchToSignup?.() }}>
+        <a href="#" className="text-warning"
+          onClick={e => { e.preventDefault(); onSwitchToSignup?.() }}>
           Sign Up
         </a>
       </p>

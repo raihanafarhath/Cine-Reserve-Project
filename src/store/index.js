@@ -1,11 +1,11 @@
 import { configureStore } from '@reduxjs/toolkit'
-import authReducer from './auth/authSlice'
 import paymentReducer from './payment/paymentSlice'
+import bookingReducer from './booking/bookingSlice'
 
 const store = configureStore({
   reducer: {
-    auth: authReducer,
     payment: paymentReducer,
+    booking: bookingReducer,
   }
 })
 

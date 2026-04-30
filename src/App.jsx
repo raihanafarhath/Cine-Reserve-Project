@@ -31,9 +31,11 @@ import NotificationsPage  from './features/notifications/pages/NotificationsPage
 import AdminUserPage      from './features/admin/pages/AdminUserPage'
 import AdminCouponPage    from './features/admin/pages/AdminCouponPage'
 import AdminPaymentPage   from './features/admin/pages/AdminPaymentPage'
-import ProfilePage        from './features/user/pages/ProfilePage'   
+import ProfilePage        from './features/user/pages/ProfilePage'
 import './assets/styles/admincss.css'
 import MovieDetailsPage from './features/movies/pages/MovieDetailsPage'
+import MyBookingsPage from './features/booking/pages/MyBookingsPage'
+
 
 function AppRoutes() {
   return (
@@ -64,31 +66,32 @@ function AppRoutes() {
         <Route path="/admin/screens" element={
           <AdminRoute><AdminScreenPage /></AdminRoute>
         } />
+
         <Route path="/movies" element={<AllMoviesPage />} />
-        <Route path="/admin/shows" element={<AdminRoute><AdminShowPage /></AdminRoute>} />
-        <Route path="/theatres" element={<TheatrePage />} />
-        <Route path="/notifications" element={<ProtectedRoute><NotificationsPage /></ProtectedRoute>} />
-        <Route path="/theatres/:theatreId/shows" element={
-          <ProtectedRoute><TheatreShowsPage /></ProtectedRoute>
-        } />
-        <Route path="/admin/users" element={
-          <AdminRoute><AdminUserPage /></AdminRoute>
-        } />
+        <Route path="/movies/:id" element={<MovieDetailsPage />} />
         <Route path="/movies/:movieId/shows" element={
           <ProtectedRoute><MovieShowsPage /></ProtectedRoute>
         } />
-        <Route path="/movies/:id" element={<ProtectedRoute><MovieDetailsPage /></ProtectedRoute>} />
+
+        <Route path="/theatres" element={<TheatrePage />} />
+        <Route path="/theatres/:theatreId/shows" element={<TheatreShowsPage />} />
+
+        <Route path="/admin/shows" element={<AdminRoute><AdminShowPage /></AdminRoute>} />
+        <Route path="/admin/users" element={<AdminRoute><AdminUserPage /></AdminRoute>} />
+        <Route path="/admin/coupons" element={<AdminRoute><AdminCouponPage /></AdminRoute>} />
+        <Route path="/admin/payments" element={<AdminRoute><AdminPaymentPage /></AdminRoute>} />
+
+        <Route path="/notifications" element={<ProtectedRoute><NotificationsPage /></ProtectedRoute>} />
+        <Route path="/my-bookings" element={<ProtectedRoute><MyBookingsPage /></ProtectedRoute>} />
+        <Route path="/booking/:showId" element={<ProtectedRoute><SeatSelectionPage /></ProtectedRoute>} />
+        <Route path="/payment" element={<ProtectedRoute><PaymentPage /></ProtectedRoute>} />
+        <Route path="/booking/confirmation" element={<ProtectedRoute><BookingConfirmationPage /></ProtectedRoute>} />
+
         <Route path="/about"   element={<AboutPage />} />
         <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="/terms"   element={<TermsPage />} />
         <Route path="/contact" element={<ContactPage />} />
-        <Route path="/payment" element={<ProtectedRoute><PaymentPage /></ProtectedRoute>} />
-        <Route path="/booking/confirmation" element={<ProtectedRoute><BookingConfirmationPage /></ProtectedRoute>} />
-        <Route path="/booking/:showId" element={
-          <ProtectedRoute><SeatSelectionPage /></ProtectedRoute>
-        } />
-        <Route path="/admin/coupons"   element={<AdminRoute><AdminCouponPage /></AdminRoute>} />
-        <Route path="/admin/payments"  element={<AdminRoute><AdminPaymentPage /></AdminRoute>} />
+
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>

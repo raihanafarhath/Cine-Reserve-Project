@@ -1,22 +1,25 @@
 import { useNavigate } from 'react-router-dom'
-
+import { useAuth } from '../context/AuthContext'
 
 export default function AboutPage() {
   const navigate = useNavigate()
+  const { isAuthenticated } = useAuth()
 
   return (
     <>
-      {/* PAGE TOP BANNER */}
       <div className="page-top">
         <div className="container">
           <h2>About Us</h2>
+          <button
+            onClick={() => navigate(isAuthenticated ? '/home' : '/')}
+            className="home-btn"
+          >
+            <i className="bi bi-house-fill me-2"></i>Back to Home
+          </button>
         </div>
       </div>
 
-      {/* CONTENT */}
       <div className="container mt-4 mb-5">
-
-        {/* Who We Are */}
         <div className="row mb-4">
           <div className="col-md-10">
             <h4 className="text-warning">Who We Are</h4>
@@ -28,7 +31,6 @@ export default function AboutPage() {
           </div>
         </div>
 
-        {/* Mission / Vision / Values */}
         <div className="row mb-4 g-3">
           <div className="col-md-4">
             <div className="simple-card">
@@ -50,7 +52,6 @@ export default function AboutPage() {
           </div>
         </div>
 
-        {/* Our Story */}
         <div className="row mb-5">
           <div className="col-md-9">
             <h4 className="text-warning">Our Story</h4>
@@ -66,7 +67,6 @@ export default function AboutPage() {
           </div>
         </div>
 
-        {/* Stats */}
         <div className="row text-center g-3 mb-4">
           <div className="col-6 col-md-3">
             <div className="number-box">
@@ -93,7 +93,6 @@ export default function AboutPage() {
             </div>
           </div>
         </div>
-
       </div>
     </>
   )

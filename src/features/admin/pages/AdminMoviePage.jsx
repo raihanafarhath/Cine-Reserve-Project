@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useCallback } from 'react'
 import { useSearchParams } from 'react-router-dom'
 
 import AdminLayout       from '../components/AdminLayout'
@@ -44,7 +44,6 @@ function statusLabel(s) {
   return s
 }
 
-// what the toggle button will do next
 function nextStatusLabel(current) {
   if (current === 'NOW_SHOWING') return 'Mark as Ended'
   if (current === 'ENDED')       return 'Mark as Upcoming'
@@ -59,18 +58,23 @@ function nextStatusValue(current) {
   return 'UPCOMING'
 }
 
+/* ── URL validator ── */
+function isValidUrl(val) {
+  try { new URL(val); return true } catch { return false }
+}
+
 export default function AdminMoviePage() {
   const [searchParams] = useSearchParams()
   const {
-    movies, stats, loading, error, saving,
-    refetch, createMovie, updateMovie, updateStatus, toggleStatus,
+    movies, totalElements, stats, loading, error, saving,
+    currentPage, goToPage,
+    createMovie, updateMovie, updateStatus, toggleStatus,
   } = useMovieAdmin()
 
   /* ── filter state ── */
-  const [search,        setSearch]        = useState(searchParams.get('q') || '')
-  const [filterLang,    setFilterLang]    = useState('')
-  const [filterStatus,  setFilterStatus]  = useState('')
-  const [page,          setPage]          = useState(1)
+  const [search,       setSearch]       = useState(searchParams.get('q') || '')
+  const [filterLang,   setFilterLang]   = useState('')
+  const [filterStatus, setFilterStatus] = useState('')
 
   /* ── modal state ── */
   const [addModal,     setAddModal]     = useState(false)
@@ -79,38 +83,67 @@ export default function AdminMoviePage() {
   const [confirmModal, setConfirmModal] = useState(false)
 
   /* ── targets ── */
-  const [formValues,   setFormValues]  = useState(EMPTY_FORM)
-  const [formErrors,   setFormErrors]  = useState({})
-  const [editTarget,   setEditTarget]  = useState(null)
-  const [viewTarget,   setViewTarget]  = useState(null)
+  const [formValues,   setFormValues]   = useState(EMPTY_FORM)
+  const [formErrors,   setFormErrors]   = useState({})
+  const [editTarget,   setEditTarget]   = useState(null)
+  const [viewTarget,   setViewTarget]   = useState(null)
   const [toggleTarget, setToggleTarget] = useState(null)
-  const [toggling,     setToggling]    = useState(false)
+  const [toggling,     setToggling]     = useState(false)
 
   /* ── toast ── */
   const [toast, setToast] = useState(null)
   const showToast = (message, type = 'success') => setToast({ message, type })
 
-  /* ── unique languages for filter ── */
+  /* ── build server params from current filters ── */
+  const buildFilterParams = useCallback(() => {
+    const params = {}
+    if (search.trim())  params.name     = search.trim()
+    if (filterLang)     params.language = filterLang
+    // note: filterStatus is client-side only since your backend
+    // admin endpoint doesn't filter by status — handled below
+    return params
+  }, [search, filterLang])
+
+  /* ── unique languages for filter dropdown
+       derived from current page — for a full list you'd need a
+       separate /api/movies/languages endpoint, but this works fine ── */
   const uniqueLangs = useMemo(() =>
     [...new Set(movies.map(m => m.language).filter(Boolean))].sort()
   , [movies])
 
-  /* ── filtered + paginated ── */
-  const filtered = useMemo(() => {
-    const q = search.toLowerCase().trim()
-    return movies.filter(m => {
-      const matchQ      = !q || m.movieName?.toLowerCase().includes(q) || m.genre?.toLowerCase().includes(q)
-      const matchLang   = !filterLang   || m.language === filterLang
-      const matchStatus = !filterStatus || m.status   === filterStatus
-      return matchQ && matchLang && matchStatus
-    })
-  }, [movies, search, filterLang, filterStatus])
+  /* ── status filter is applied client-side on the current page
+       (since backend admin endpoint filters by name/genre/language only) ── */
+  const displayedMovies = useMemo(() => {
+    if (!filterStatus) return movies
+    return movies.filter(m => m.status === filterStatus)
+  }, [movies, filterStatus])
 
-  const paginated = useMemo(() =>
-    filtered.slice((page - 1) * PER_PAGE, page * PER_PAGE)
-  , [filtered, page])
+  /* ── page change handler (UI is 1-based, Spring is 0-based) ── */
+  function handlePageChange(uiPage) {
+    goToPage(uiPage - 1, buildFilterParams())
+  }
 
-  function resetPage(fn) { return v => { fn(v); setPage(1) } }
+  /* ── filter change handlers — reset to page 1 on server ── */
+  function handleSearchChange(val) {
+    setSearch(val)
+    const params = {}
+    if (val.trim())   params.name     = val.trim()
+    if (filterLang)   params.language = filterLang
+    goToPage(0, params)
+  }
+
+  function handleLangChange(val) {
+    setFilterLang(val)
+    const params = {}
+    if (search.trim()) params.name     = search.trim()
+    if (val)           params.language = val
+    goToPage(0, params)
+  }
+
+  function handleStatusChange(val) {
+    // status filter is purely client-side on the current page
+    setFilterStatus(val)
+  }
 
   /* ── form helpers ── */
   function handleFormChange(field, value) {
@@ -118,22 +151,70 @@ export default function AdminMoviePage() {
     if (formErrors[field]) setFormErrors(prev => ({ ...prev, [field]: '' }))
   }
 
+  /* ── validation ── */
   function validate() {
     const e = {}
-    if (!formValues.movieName?.trim())          e.movieName = 'Movie name is required.'
-    if (!formValues.language)                   e.language  = 'Language is required.'
-    if (!formValues.genre?.trim())              e.genre     = 'Genre is required.'
-    const dur = Number(formValues.durationMinutes)
-    if (!formValues.durationMinutes || dur < 1) e.durationMinutes = 'Duration must be at least 1 min.'
-    if (formValues.rating !== '' && formValues.rating !== null) {
-      const r = Number(formValues.rating)
-      if (isNaN(r) || r < 1 || r > 10)         e.rating = 'Rating must be between 1 and 10.'
+    const v = formValues
+
+    if (!v.movieName?.trim())
+      e.movieName = 'Movie name is required.'
+    else if (v.movieName.trim().length > 100)
+      e.movieName = 'Movie name must not exceed 100 characters.'
+
+    if (!v.language)
+      e.language = 'Language is required.'
+
+    if (!v.genre?.trim())
+      e.genre = 'Genre is required.'
+    else if (!/^[A-Za-z0-9\s\-\/&,]+$/.test(v.genre.trim()))
+      e.genre = 'Genre must contain only letters, numbers, hyphens, or slashes.'
+    else if (v.genre.trim().length > 50)
+      e.genre = 'Genre must not exceed 50 characters.'
+
+    if (!v.durationMinutes && v.durationMinutes !== 0)
+      e.durationMinutes = 'Duration is required.'
+    else {
+      const dur = Number(v.durationMinutes)
+      if (isNaN(dur) || !Number.isInteger(dur))
+        e.durationMinutes = 'Duration must be a whole number.'
+      else if (dur < 1)
+        e.durationMinutes = 'Duration must be at least 1 minute.'
     }
-    if (!formValues.status)                     e.status = 'Status is required.'
+
+    if (v.rating !== '' && v.rating !== null && v.rating !== undefined) {
+      const r = Number(v.rating)
+      if (isNaN(r) || r < 1 || r > 10)
+        e.rating = 'Rating must be between 1 and 10.'
+    }
+
+    if (!v.ageRating)
+      e.ageRating = 'Age rating is required.'
+
+    if (!v.status)
+      e.status = 'Status is required.'
+
+    if (!v.bannerUrl?.trim())
+      e.bannerUrl = 'Banner URL is required.'
+    else if (!isValidUrl(v.bannerUrl.trim()))
+      e.bannerUrl = 'Enter a valid URL.'
+
+    if (!v.posterUrl?.trim())
+      e.posterUrl = 'Poster URL is required.'
+    else if (!isValidUrl(v.posterUrl.trim()))
+      e.posterUrl = 'Enter a valid URL.'
+
+    if (!v.trailerUrl?.trim())
+      e.trailerUrl = 'Trailer URL is required.'
+    else if (!isValidUrl(v.trailerUrl.trim()))
+      e.trailerUrl = 'Enter a valid URL.'
+
+    if (!v.description?.trim())
+      e.description = 'Description is required.'
+
     return e
   }
 
-  /* ── build API payload (without status — handled separately) ── */
+  /* ── build API payload ── */
   function buildPayload() {
     return {
       movieName:       formValues.movieName.trim(),
@@ -141,11 +222,11 @@ export default function AdminMoviePage() {
       genre:           formValues.genre.trim(),
       durationMinutes: parseInt(formValues.durationMinutes),
       rating:          formValues.rating !== '' ? parseFloat(formValues.rating) : null,
-      ageRating:       formValues.ageRating || null,
-      bannerUrl:       formValues.bannerUrl?.trim()  || null,
-      posterUrl:       formValues.posterUrl?.trim()  || null,
-      trailerUrl:      formValues.trailerUrl?.trim() || null,
-      description:     formValues.description?.trim() || null,
+      ageRating:       formValues.ageRating,
+      bannerUrl:       formValues.bannerUrl.trim(),
+      posterUrl:       formValues.posterUrl.trim(),
+      trailerUrl:      formValues.trailerUrl.trim(),
+      description:     formValues.description.trim(),
     }
   }
 
@@ -191,13 +272,11 @@ export default function AdminMoviePage() {
     const errs = validate()
     if (Object.keys(errs).length) { setFormErrors(errs); return }
 
-    // For create, include status in payload (backend MovieCreateRequestDTO accepts it)
     const payload = { ...buildPayload(), status: formValues.status }
     const result = await createMovie(payload)
     if (result.ok) {
       setAddModal(false)
       showToast('Movie added successfully!')
-      setPage(1)
     } else {
       showToast(result.message, 'error')
     }
@@ -208,14 +287,12 @@ export default function AdminMoviePage() {
     const errs = validate()
     if (Object.keys(errs).length) { setFormErrors(errs); return }
 
-    // Step 1: update movie fields (no status)
     const result = await updateMovie(editTarget.movieId, buildPayload())
     if (!result.ok) {
       showToast(result.message, 'error')
       return
     }
 
-    // Step 2: if status changed, update it via separate endpoint
     if (formValues.status !== editTarget.status) {
       const statusResult = await updateStatus(editTarget.movieId, formValues.status)
       if (!statusResult.ok) {
@@ -254,7 +331,7 @@ export default function AdminMoviePage() {
     { label: 'Age Rating',  value: viewTarget.ageRating || '—' },
     { label: 'Added On',    value: fmtDate(viewTarget.createdAt) },
     { label: 'Poster URL',  value: viewTarget.posterUrl
-        ? <a href={viewTarget.posterUrl} target="_blank" rel="noreferrer" style={{ color: 'var(--navy)', fontSize: '.8rem' }}>View Poster</a>
+        ? <a href={viewTarget.posterUrl}  target="_blank" rel="noreferrer" style={{ color: 'var(--navy)', fontSize: '.8rem' }}>View Poster</a>
         : '—',
     },
     { label: 'Trailer URL', value: viewTarget.trailerUrl
@@ -311,11 +388,11 @@ export default function AdminMoviePage() {
               {
                 type: 'search', id: 'q',
                 placeholder: 'Search name or genre…',
-                value: search, onChange: resetPage(setSearch),
+                value: search, onChange: handleSearchChange,
               },
               {
                 type: 'select', id: 'lang',
-                value: filterLang, onChange: resetPage(setFilterLang),
+                value: filterLang, onChange: handleLangChange,
                 options: [
                   { label: 'All Languages', value: '' },
                   ...uniqueLangs.map(l => ({ label: l, value: l })),
@@ -323,12 +400,12 @@ export default function AdminMoviePage() {
               },
               {
                 type: 'select', id: 'status',
-                value: filterStatus, onChange: resetPage(setFilterStatus),
+                value: filterStatus, onChange: handleStatusChange,
                 options: [
-                  { label: 'All Status',   value: '' },
-                  { label: 'Now Showing',  value: 'NOW_SHOWING' },
-                  { label: 'Upcoming',     value: 'UPCOMING' },
-                  { label: 'Ended',        value: 'ENDED' },
+                  { label: 'All Status',  value: '' },
+                  { label: 'Now Showing', value: 'NOW_SHOWING' },
+                  { label: 'Upcoming',    value: 'UPCOMING' },
+                  { label: 'Ended',       value: 'ENDED' },
                 ],
               },
             ]} />
@@ -360,7 +437,7 @@ export default function AdminMoviePage() {
                         ))}
                       </tr>
                     ))
-                  : paginated.length === 0
+                  : displayedMovies.length === 0
                   ? (
                       <tr>
                         <td colSpan={9}>
@@ -371,7 +448,7 @@ export default function AdminMoviePage() {
                         </td>
                       </tr>
                     )
-                  : paginated.map(movie => (
+                  : displayedMovies.map(movie => (
                       <tr key={movie.movieId}>
                         <td>
                           <code style={{ fontFamily: "'DM Mono',monospace", fontSize: '.76rem' }}>
@@ -436,11 +513,12 @@ export default function AdminMoviePage() {
             </table>
           </div>
 
+          {/* totalElements drives server-side total; UI page is 1-based */}
           <AdminPagination
-            total={filtered.length}
+            total={totalElements}
             perPage={PER_PAGE}
-            page={page}
-            onPageChange={setPage}
+            page={currentPage + 1}
+            onPageChange={handlePageChange}
           />
         </div>
       </div>

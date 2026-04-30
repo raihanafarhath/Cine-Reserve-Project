@@ -1,19 +1,22 @@
-// One card per theatre showing this movie on the selected date.
-// Shows: theatre name · address · "From ₹X" · time-slot buttons
-
 export default function MovieTheatreCard({
   theatreName,
-  theatreAddress,   // area + city from ShowResponseDTO
+  theatreAddress,
   screenName,
   minPrice,
-  shows,            // ShowResponseDTO[] for this theatre (already time-filtered)
-  formatTime,       // fn("HH:MM:SS") → "10:00 AM"
-  onSlotClick       // fn(show) — navigate to booking
+  shows,
+  formatTime,
+  onSlotClick
 }) {
-  // Sort chronologically
   const sorted = [...shows].sort((a, b) =>
     (a.startTime || '').localeCompare(b.startTime || '')
   )
+
+  // Check if a show's date+time has already passed
+  function isPast(show) {
+    if (!show.showDate || !show.startTime) return false
+    const showDateTime = new Date(`${show.showDate}T${show.startTime}`)
+    return new Date() > showDateTime
+  }
 
   return (
     <div className="theatre-show-card">
@@ -52,24 +55,28 @@ export default function MovieTheatreCard({
         {/* ── Right: time slot buttons ── */}
         <div className="col-md-9">
           <div className="time-slots">
-            {sorted.map(show => (
-              <button
-                key={show.showId}
-                className="time-slot-btn"
-                onClick={() => onSlotClick(show)}
-                title={`${screenName} · ₹${show.basePrice}`}
-              >
-                {formatTime(show.startTime)}
-                <span style={{
-                  fontSize:   '0.7rem',
-                  opacity:    0.75,
-                  marginLeft: 5,
-                  fontWeight: 400
-                }}>
-                  ₹{show.basePrice}
-                </span>
-              </button>
-            ))}
+            {sorted.map(show => {
+              const past = isPast(show)
+              return (
+                <button
+                  key={show.showId}
+                  className={`time-slot-btn ${past ? 'time-slot-past' : ''}`}
+                  onClick={() => !past && onSlotClick(show)}
+                  disabled={past}
+                  title={past ? 'Show has already started' : `${screenName} · ₹${show.basePrice}`}
+                >
+                  {formatTime(show.startTime)}
+                  <span style={{
+                    fontSize: '0.7rem',
+                    opacity: 0.75,
+                    marginLeft: 5,
+                    fontWeight: 400
+                  }}>
+                    {past ? 'Started' : `₹${show.basePrice}`}
+                  </span>
+                </button>
+              )
+            })}
           </div>
         </div>
 

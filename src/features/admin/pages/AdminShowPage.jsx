@@ -17,18 +17,9 @@ import { useShowAdmin } from '../hooks/useShowAdmin'
 const PER_PAGE = 10
 
 const EMPTY_ADD = {
-  movieId: '',
-  state: '',
-  cityId: '',
-  theatreId: '',
-  screenId: '',
-  _screenSeats: null,
-  startDate: '',
-  endDate: '',
-  startTime: '',
-  endTime: '',
+  movieId: '', state: '', cityId: '', theatreId: '', screenId: '',
+  _screenSeats: null, startDate: '', endDate: '', startTime: '', endTime: '',
   basePrice: '',
-  // ✅ seatPricing is REQUIRED by backend — start with empty strings so user must fill
   seatPricing: { REGULAR: '', PREMIUM: '', VIP: '' },
 }
 
@@ -46,13 +37,10 @@ function fmtDate(d) {
 }
 function fmtRupee(n) { return n != null ? `₹${Number(n).toLocaleString('en-IN')}` : '—' }
 
-/* ── validation ── */
+/* ── validation (unchanged) ── */
 function validateSeatPricing(sp) {
   const errs = {}
-  const types = ['REGULAR', 'PREMIUM', 'VIP']
-
-  // All three are required (backend @NotNull + service throws on empty)
-  types.forEach(k => {
+  ;['REGULAR', 'PREMIUM', 'VIP'].forEach(k => {
     const val = sp?.[k]
     if (val === '' || val === null || val === undefined) {
       errs[k] = `${k} price is required.`
@@ -74,14 +62,10 @@ function validateAdd(v) {
   if (!v.startTime) e.startTime = 'Start time is required.'
   if (!v.endTime)   e.endTime   = 'End time is required.'
   else if (v.endTime <= v.startTime) e.endTime = 'End time must be after start time.'
-
   const bp = Number(v.basePrice)
   if (v.basePrice === '' || isNaN(bp) || bp < 0) e.basePrice = 'Base price must be 0 or more.'
-
-  // ✅ seat pricing is REQUIRED — validate all three
   const spErrs = validateSeatPricing(v.seatPricing)
   if (Object.keys(spErrs).length) e.seatPricing = spErrs
-
   return e
 }
 
@@ -91,14 +75,10 @@ function validateEdit(v) {
   if (!v.startTime) e.startTime = 'Start time is required.'
   if (!v.endTime)   e.endTime   = 'End time is required.'
   else if (v.endTime <= v.startTime) e.endTime = 'End time must be after start time.'
-
   const bp = Number(v.basePrice)
   if (v.basePrice === '' || isNaN(bp) || bp < 0) e.basePrice = 'Base price must be 0 or more.'
-
   if (!v.screenId || isNaN(Number(v.screenId)) || Number(v.screenId) < 1)
     e.screenId = 'Valid screen ID is required.'
-
-  // seat pricing optional on edit (only update if provided)
   const sp = v.seatPricing || {}
   const spErrs = {}
   ;['REGULAR', 'PREMIUM', 'VIP'].forEach(k => {
@@ -108,18 +88,13 @@ function validateEdit(v) {
     }
   })
   if (Object.keys(spErrs).length) e.seatPricing = spErrs
-
   return e
 }
 
-/* ── build API payloads ── */
+/* ── build API payloads (unchanged) ── */
 function buildAddPayload(v) {
-  // ✅ seatPricing is REQUIRED — always include all 3 types
   const pricing = {}
-  ;['REGULAR', 'PREMIUM', 'VIP'].forEach(k => {
-    pricing[k] = Number(v.seatPricing[k])
-  })
-
+  ;['REGULAR', 'PREMIUM', 'VIP'].forEach(k => { pricing[k] = Number(v.seatPricing[k]) })
   return {
     movieId:     Number(v.movieId),
     screenId:    Number(v.screenId),
@@ -128,24 +103,22 @@ function buildAddPayload(v) {
     startTime:   v.startTime.length === 5 ? v.startTime + ':00' : v.startTime,
     endTime:     v.endTime.length   === 5 ? v.endTime   + ':00' : v.endTime,
     basePrice:   Number(v.basePrice),
-    seatPricing: pricing,  // ✅ always send — never undefined
+    seatPricing: pricing,
   }
 }
 
 function buildEditPayload(v) {
-  // On edit, seatPricing is optional — only send if any value is filled
   const pricing = {}
   ;['REGULAR', 'PREMIUM', 'VIP'].forEach(k => {
     if (v.seatPricing?.[k] !== '' && v.seatPricing?.[k] != null)
       pricing[k] = Number(v.seatPricing[k])
   })
-
   return {
-    showDate:    v.showDate,
-    startTime:   v.startTime.length === 5 ? v.startTime + ':00' : v.startTime,
-    endTime:     v.endTime.length   === 5 ? v.endTime   + ':00' : v.endTime,
-    basePrice:   Number(v.basePrice),
-    screenId:    Number(v.screenId),
+    showDate:  v.showDate,
+    startTime: v.startTime.length === 5 ? v.startTime + ':00' : v.startTime,
+    endTime:   v.endTime.length   === 5 ? v.endTime   + ':00' : v.endTime,
+    basePrice: Number(v.basePrice),
+    screenId:  Number(v.screenId),
     ...(Object.keys(pricing).length > 0 && { seatPricing: pricing }),
   }
 }
@@ -153,16 +126,17 @@ function buildEditPayload(v) {
 export default function AdminShowPage() {
   const [searchParams] = useSearchParams()
   const {
-    shows, stats, movies, theatres, loading, error, saving,
+    shows, totalElements, stats, movies, theatres,
+    loading, error, saving,
+    currentPage, goToPage,
     fetchScreensForTheatre, createShows, updateShow, updateStatus,
   } = useShowAdmin()
 
   /* ── filter state ── */
-  const [search,        setSearch]       = useState(searchParams.get('q') || '')
+  const [search,        setSearch]        = useState(searchParams.get('q') || '')
   const [filterTheatre, setFilterTheatre] = useState('')
   const [filterStatus,  setFilterStatus]  = useState('')
   const [filterDate,    setFilterDate]    = useState('')
-  const [page,          setPage]          = useState(1)
 
   /* ── modal state ── */
   const [addModal,    setAddModal]    = useState(false)
@@ -171,14 +145,14 @@ export default function AdminShowPage() {
   const [cancelModal, setCancelModal] = useState(false)
 
   /* ── targets ── */
-  const [addForm,      setAddForm]     = useState(EMPTY_ADD)
-  const [editForm,     setEditForm]    = useState(EMPTY_EDIT)
-  const [formErrors,   setFormErrors]  = useState({})
-  const [editTarget,   setEditTarget]  = useState(null)
-  const [viewTarget,   setViewTarget]  = useState(null)
+  const [addForm,      setAddForm]      = useState(EMPTY_ADD)
+  const [editForm,     setEditForm]     = useState(EMPTY_EDIT)
+  const [formErrors,   setFormErrors]   = useState({})
+  const [editTarget,   setEditTarget]   = useState(null)
+  const [viewTarget,   setViewTarget]   = useState(null)
   const [cancelTarget, setCancelTarget] = useState(null)
   const [cancelStatus, setCancelStatus] = useState('CANCELLED')
-  const [cancelling,   setCancelling]  = useState(false)
+  const [cancelling,   setCancelling]   = useState(false)
 
   /* ── toast ── */
   const [toast, setToast] = useState(null)
@@ -189,47 +163,84 @@ export default function AdminShowPage() {
     [fetchScreensForTheatre]
   )
 
-  /* ── derived filter data ── */
+  /* ── unique theatres/dates derived from current page (for dropdowns) ── */
   const uniqueTheatres = useMemo(() =>
     [...new Map(shows.map(s => [s.theatreId, { theatreId: s.theatreId, theatreName: s.theatreName }])).values()]
       .sort((a, b) => a.theatreName.localeCompare(b.theatreName))
   , [shows])
 
   const uniqueDates = useMemo(() =>
-    [...new Set(shows.map(s => String(s.showDate)))].sort().reverse().slice(0, 30)
+    [...new Set(shows.map(s => String(s.showDate)))].sort().reverse()
   , [shows])
 
-  /* ── filtered ── */
-  const filtered = useMemo(() => {
+  /* ── build server params from current filters ── */
+  function buildParams(overrides = {}) {
+    const p = { ...overrides }
+    if (filterTheatre) p.theatreId = filterTheatre
+    if (filterStatus)  p.status    = filterStatus
+    if (filterDate)    p.date      = filterDate
+    // note: search (movie name) isn't a direct backend param for shows —
+    // the backend filters by movieId/theatreId/date. Search stays client-side below.
+    return p
+  }
+
+  /* ── search is client-side (no movieId search endpoint for shows) ── */
+  const displayedShows = useMemo(() => {
+    if (!search.trim()) return shows
     const q = search.toLowerCase().trim()
-    return shows.filter(s => {
-      const matchQ  = !q || s.movieName?.toLowerCase().includes(q)
-                         || s.theatreName?.toLowerCase().includes(q)
-                         || s.screenName?.toLowerCase().includes(q)
-      const matchT  = !filterTheatre || String(s.theatreId) === filterTheatre
-      const matchSt = !filterStatus  || String(s.status)    === filterStatus
-      const matchD  = !filterDate    || String(s.showDate)  === filterDate
-      return matchQ && matchT && matchSt && matchD
-    })
-  }, [shows, search, filterTheatre, filterStatus, filterDate])
+    return shows.filter(s =>
+      s.movieName?.toLowerCase().includes(q) ||
+      s.theatreName?.toLowerCase().includes(q) ||
+      s.screenName?.toLowerCase().includes(q)
+    )
+  }, [shows, search])
 
-  const paginated = useMemo(() =>
-    filtered.slice((page - 1) * PER_PAGE, page * PER_PAGE)
-  , [filtered, page])
+  /* ── filter change handlers — all reset to page 0 on server ── */
+  function handleSearchChange(val) {
+    setSearch(val)
+    // search is client-side — no server call needed
+  }
 
-  function resetPage(fn) { return v => { fn(v); setPage(1) } }
+  function handleTheatreChange(val) {
+    setFilterTheatre(val)
+    const params = {}
+    if (val)          params.theatreId = val
+    if (filterStatus) params.status    = filterStatus
+    if (filterDate)   params.date      = filterDate
+    goToPage(0, params)
+  }
 
-  /* ── form change handlers ── */
+  function handleStatusChange(val) {
+    setFilterStatus(val)
+    const params = {}
+    if (filterTheatre) params.theatreId = filterTheatre
+    if (val)           params.status    = val
+    if (filterDate)    params.date      = filterDate
+    goToPage(0, params)
+  }
+
+  function handleDateChange(val) {
+    setFilterDate(val)
+    const params = {}
+    if (filterTheatre) params.theatreId = filterTheatre
+    if (filterStatus)  params.status    = filterStatus
+    if (val)           params.date      = val
+    goToPage(0, params)
+  }
+
+  function handlePageChange(uiPage) {
+    goToPage(uiPage - 1, buildParams())
+  }
+
+  /* ── form change handlers (unchanged) ── */
   function handleAddChange(field, value) {
     setAddForm(prev => {
       const updated = { ...prev, [field]: value }
-      // cascade resets
       if (field === 'state')     { updated.cityId = ''; updated.theatreId = ''; updated.screenId = '' }
       if (field === 'cityId')    { updated.theatreId = ''; updated.screenId = '' }
       if (field === 'theatreId') { updated.screenId = '' }
       return updated
     })
-    // clear error for this field
     if (field === 'seatPricing') {
       setFormErrors(prev => ({ ...prev, seatPricing: {} }))
     } else if (formErrors[field]) {
@@ -246,14 +257,9 @@ export default function AdminShowPage() {
     }
   }
 
-  /* ── open add ── */
-  function openAdd() {
-    setAddForm(EMPTY_ADD)
-    setFormErrors({})
-    setAddModal(true)
-  }
+  /* ── open modals (unchanged) ── */
+  function openAdd() { setAddForm(EMPTY_ADD); setFormErrors({}); setAddModal(true) }
 
-  /* ── open edit ── */
   function openEdit(show) {
     setEditForm({
       showDate:    String(show.showDate || ''),
@@ -262,9 +268,7 @@ export default function AdminShowPage() {
       basePrice:   show.basePrice ?? '',
       screenId:    show.screenId  ?? '',
       seatPricing: show.pricingBySeatType
-        ? Object.fromEntries(
-            ['REGULAR', 'PREMIUM', 'VIP'].map(k => [k, show.pricingBySeatType[k] ?? ''])
-          )
+        ? Object.fromEntries(['REGULAR', 'PREMIUM', 'VIP'].map(k => [k, show.pricingBySeatType[k] ?? '']))
         : { REGULAR: '', PREMIUM: '', VIP: '' },
     })
     setFormErrors({})
@@ -272,13 +276,8 @@ export default function AdminShowPage() {
     setEditModal(true)
   }
 
-  function openView(show) { setViewTarget(show); setViewModal(true) }
-
-  function openStatusChange(show, status) {
-    setCancelTarget(show)
-    setCancelStatus(status)
-    setCancelModal(true)
-  }
+  function openView(show)            { setViewTarget(show); setViewModal(true) }
+  function openStatusChange(show, s) { setCancelTarget(show); setCancelStatus(s); setCancelModal(true) }
 
   /* ── submit add ── */
   async function handleAdd() {
@@ -289,7 +288,6 @@ export default function AdminShowPage() {
       setAddModal(false)
       const d = result.data
       showToast(d.message || `${d.totalCreated} show(s) created!`)
-      setPage(1)
     } else {
       showToast(result.message, 'error')
     }
@@ -322,7 +320,7 @@ export default function AdminShowPage() {
     }
   }
 
-  /* ── status action buttons ── */
+  /* ── status action buttons (unchanged) ── */
   function statusActions(show) {
     if (show.status === 'SCHEDULED') {
       return [
@@ -336,7 +334,7 @@ export default function AdminShowPage() {
     return []
   }
 
-  /* ── view fields ── */
+  /* ── view fields (unchanged) ── */
   const viewFields = viewTarget ? [
     { label: 'Show ID',    value: `#${viewTarget.showId}` },
     { label: 'Status',     value: <AdminStatusBadge status={viewTarget.status} /> },
@@ -387,11 +385,11 @@ export default function AdminShowPage() {
 
         {/* STAT CARDS */}
         <div className="stats" style={{ gridTemplateColumns: 'repeat(5,1fr)' }}>
-          <AdminStatCard icon="bi-calendar-check-fill" label="Scheduled"  value={stats?.scheduled}  sub="Upcoming"    loading={loading} />
-          <AdminStatCard icon="bi-sun-fill"            label="Today"       value={stats?.todayShows} sub="Shows today" loading={loading} />
-          <AdminStatCard icon="bi-check2-all"          label="Completed"   value={stats?.completed}  sub="Past shows"  loading={loading} />
-          <AdminStatCard icon="bi-x-circle-fill"       label="Cancelled"   value={stats?.cancelled}  sub="Cancelled"   loading={loading} />
-          <AdminStatCard icon="bi-collection-play"     label="Total"       value={stats?.total}      sub="All shows"   loading={loading} />
+          <AdminStatCard icon="bi-calendar-check-fill" label="Scheduled" value={stats?.scheduled}  sub="Upcoming"    loading={loading} />
+          <AdminStatCard icon="bi-sun-fill"            label="Today"      value={stats?.todayShows} sub="Shows today" loading={loading} />
+          <AdminStatCard icon="bi-check2-all"          label="Completed"  value={stats?.completed}  sub="Past shows"  loading={loading} />
+          <AdminStatCard icon="bi-x-circle-fill"       label="Cancelled"  value={stats?.cancelled}  sub="Cancelled"   loading={loading} />
+          <AdminStatCard icon="bi-collection-play"     label="Total"      value={stats?.total}      sub="All shows"   loading={loading} />
         </div>
 
         {/* TABLE */}
@@ -399,17 +397,30 @@ export default function AdminShowPage() {
           <div className="sc-head">
             <div className="sc-title">All Shows</div>
             <AdminFilterBar filters={[
-              { type: 'search', id: 'q', placeholder: 'Search movie or theatre…', value: search, onChange: resetPage(setSearch) },
               {
-                type: 'select', id: 'theatre', value: filterTheatre, onChange: resetPage(setFilterTheatre),
-                options: [{ label: 'All Theatres', value: '' }, ...uniqueTheatres.map(t => ({ label: t.theatreName, value: String(t.theatreId) }))],
+                type: 'search', id: 'q',
+                placeholder: 'Search movie or theatre…',
+                value: search, onChange: handleSearchChange,
               },
               {
-                type: 'select', id: 'date', value: filterDate, onChange: resetPage(setFilterDate),
-                options: [{ label: 'All Dates', value: '' }, ...uniqueDates.map(d => ({ label: d, value: d }))],
+                type: 'select', id: 'theatre',
+                value: filterTheatre, onChange: handleTheatreChange,
+                options: [
+                  { label: 'All Theatres', value: '' },
+                  ...uniqueTheatres.map(t => ({ label: t.theatreName, value: String(t.theatreId) })),
+                ],
               },
               {
-                type: 'select', id: 'status', value: filterStatus, onChange: resetPage(setFilterStatus),
+                type: 'select', id: 'date',
+                value: filterDate, onChange: handleDateChange,
+                options: [
+                  { label: 'All Dates', value: '' },
+                  ...uniqueDates.map(d => ({ label: d, value: d })),
+                ],
+              },
+              {
+                type: 'select', id: 'status',
+                value: filterStatus, onChange: handleStatusChange,
                 options: [
                   { label: 'All Status', value: '' },
                   { label: 'Scheduled',  value: 'SCHEDULED' },
@@ -438,7 +449,7 @@ export default function AdminShowPage() {
                         ))}
                       </tr>
                     ))
-                  : paginated.length === 0
+                  : displayedShows.length === 0
                   ? (
                       <tr><td colSpan={8}>
                         <div className="empty">
@@ -447,7 +458,7 @@ export default function AdminShowPage() {
                         </div>
                       </td></tr>
                     )
-                  : paginated.map(show => (
+                  : displayedShows.map(show => (
                       <tr key={show.showId}>
                         <td><code style={{ fontFamily: "'DM Mono',monospace", fontSize: '.76rem' }}>#{show.showId}</code></td>
                         <td><strong>{show.movieName}</strong></td>
@@ -490,7 +501,12 @@ export default function AdminShowPage() {
             </table>
           </div>
 
-          <AdminPagination total={filtered.length} perPage={PER_PAGE} page={page} onPageChange={setPage} />
+          <AdminPagination
+            total={totalElements}
+            perPage={PER_PAGE}
+            page={currentPage + 1}
+            onPageChange={handlePageChange}
+          />
         </div>
       </div>
 

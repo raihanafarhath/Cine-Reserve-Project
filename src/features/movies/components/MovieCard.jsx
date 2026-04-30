@@ -18,7 +18,6 @@ export default function MovieCard({ movie, isGuest = false, onBookClick }) {
   }
 
   function handleDetails() {
-    if (isGuest) { onBookClick?.(); return }
     navigate(`/movies/${movie.movieId || movie.id}`)
   }
 

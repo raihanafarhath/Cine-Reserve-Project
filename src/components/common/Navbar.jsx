@@ -89,11 +89,10 @@ export default function Navbar({ onLoginClick, onSignupClick }) {
   }
 
   function handleResultClick(item) {
-    setShowRes(false); setSearch('')
-    if (!user) { onLoginClick?.(); return }
-    if (item._type === 'movie') navigate(`/movies/${item._id}`)
-    else                         navigate(`/theatres/${item._id}/shows`)
-  }
+  setShowRes(false); setSearch('')
+  if (item._type === 'movie') navigate(`/movies/${item._id}`)
+  else                         navigate(`/theatres/${item._id}/shows`)
+}
 
   function handleSearchKeyDown(e) {
     if (e.key === 'Escape') { setShowRes(false); setSearch('') }
@@ -102,7 +101,7 @@ export default function Navbar({ onLoginClick, onSignupClick }) {
   // ── Logout ────────────────────────────────────────────────────────────────
   function handleLogout() {
     setProfileOpen(false)
-    toast.info('You have been logged out. See you soon! 👋')
+    toast.info('You have been logged out!!')
     logout()
     navigate('/')
   }
@@ -164,9 +163,9 @@ export default function Navbar({ onLoginClick, onSignupClick }) {
         }
         .cr-pd-avatar {
           width: 42px; height: 42px; border-radius: 50%;
-          background: #ffc107;
+          background: #1b2a4a;
           display: flex; align-items: center; justify-content: center;
-          font-size: 0.95rem; font-weight: 800; color: #1b2a4a;
+          font-size: 0.95rem; font-weight: 800; color: #ffffff;
           flex-shrink: 0;
           border: 2px solid rgba(255,255,255,0.2);
         }
@@ -244,7 +243,7 @@ export default function Navbar({ onLoginClick, onSignupClick }) {
               </div>
 
               {showRes && (
-                <div id="searchResults" style={{ display: 'block' }}>
+                <div className="search-results" style={{ display: 'block' }}>
                   {results.length === 0 ? (
                     <div className="search-result-item no-result">
                       <i className="bi bi-search me-2" style={{ opacity: 0.5 }}></i>No results found

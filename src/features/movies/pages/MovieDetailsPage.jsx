@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
+import { useAuth } from '../../../context/AuthContext'
 import Navbar from '../../../components/common/Navbar'
 import SecondNavbar from '../../../components/common/SecondNavbar'
 import Footer from '../../../components/common/Footer'
+import AuthModal from '../../../components/modals/LoginModal'
 import movieService from '../../../services/movieService'
 import '../../../assets/styles/movie-details.css'
 
@@ -19,12 +21,15 @@ function fmtRating(r) {
 }
 
 export default function MovieDetailsPage() {
-  const { id }   = useParams()
+  const { id } = useParams()
   const navigate = useNavigate()
+  const { user } = useAuth()
 
-  const [movie,   setMovie]   = useState(null)
+  const [movie, setMovie] = useState(null)
   const [loading, setLoading] = useState(true)
-  const [error,   setError]   = useState(null)
+  const [error, setError] = useState(null)
+  const [authModal, setAuthModal] = useState(false)
+  const [authView, setAuthView] = useState('login')
 
   useEffect(() => {
     setLoading(true)
@@ -37,13 +42,18 @@ export default function MovieDetailsPage() {
 
   function handleBookNow() {
     if (!movie) return
+    if (!user) {
+      setAuthView('login')
+      setAuthModal(true)
+      return
+    }
     navigate(`/movies/${movie.movieId}/shows`, {
       state: {
-        movieName:       movie.movieName       || '',
-        posterUrl:       movie.posterUrl       || '',
-        bannerUrl:       movie.bannerUrl       || '',
-        language:        movie.language        || '',
-        ageRating:       movie.ageRating ? movie.ageRating.toString() : '',
+        movieName: movie.movieName || '',
+        posterUrl: movie.posterUrl || '',
+        bannerUrl: movie.bannerUrl || '',
+        language: movie.language || '',
+        ageRating: movie.ageRating ? movie.ageRating.toString() : '',
         durationMinutes: movie.durationMinutes || 0,
       },
     })
@@ -51,21 +61,28 @@ export default function MovieDetailsPage() {
 
   if (loading) {
     return (
-      <>
-        <Navbar />
+      <div>
+        <Navbar
+          onLoginClick={() => { setAuthView('login'); setAuthModal(true) }}
+          onSignupClick={() => { setAuthView('signup'); setAuthModal(true) }}
+        />
         <SecondNavbar />
         <div style={{ minHeight: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <div className="spinner-border" style={{ color: '#1b2a4a', width: 48, height: 48 }} role="status" />
         </div>
         <Footer />
-      </>
+        <AuthModal show={authModal} onClose={() => setAuthModal(false)} initialView={authView} />
+      </div>
     )
   }
 
   if (error || !movie) {
     return (
-      <>
-        <Navbar />
+      <div>
+        <Navbar
+          onLoginClick={() => { setAuthView('login'); setAuthModal(true) }}
+          onSignupClick={() => { setAuthView('signup'); setAuthModal(true) }}
+        />
         <SecondNavbar />
         <div style={{ minHeight: '60vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12 }}>
           <i className="bi bi-film" style={{ fontSize: '3rem', color: '#1b2a4a' }}></i>
@@ -73,7 +90,8 @@ export default function MovieDetailsPage() {
           <button className="btn btn-warning" onClick={() => navigate('/movies')}>Back to Movies</button>
         </div>
         <Footer />
-      </>
+        <AuthModal show={authModal} onClose={() => setAuthModal(false)} initialView={authView} />
+      </div>
     )
   }
 
@@ -81,11 +99,13 @@ export default function MovieDetailsPage() {
   const isActive = !status || status === 'NOW_SHOWING'
 
   return (
-    <>
-      <Navbar />
+    <div>
+      <Navbar
+        onLoginClick={() => { setAuthView('login'); setAuthModal(true) }}
+        onSignupClick={() => { setAuthView('signup'); setAuthModal(true) }}
+      />
       <SecondNavbar />
 
-      {/* ── Banner ── */}
       <div
         className="movie-banner"
         style={{ backgroundImage: `url('${bannerUrl || posterUrl || '/assets/images/banner1-bg.jpg'}')` }}
@@ -94,7 +114,6 @@ export default function MovieDetailsPage() {
         <div className="container movie-banner-content">
           <div className="row align-items-center g-4">
 
-            {/* Left */}
             <div className="col-md-7">
               <span className="now-showing-badge">
                 {isActive ? 'Now Showing' : (status || 'Upcoming')}
@@ -133,19 +152,18 @@ export default function MovieDetailsPage() {
 
                 {trailerUrl && (
                   <a
-                    href={trailerUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn btn-outline-warning book-now-main"
+                  href={trailerUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-outline-warning book-now-main"
                   >
-                    <i className="bi bi-play-circle-fill me-2"></i>
-                    Watch Trailer
+                  <i className="bi bi-play-circle-fill me-2"></i>
+                  Watch Trailer 
                   </a>
                 )}
               </div>
             </div>
 
-            {/* Right: poster */}
             <div className="col-md-5 d-flex justify-content-center justify-content-md-end">
               <img
                 src={posterUrl || '/assets/images/movies/movie1.jpg'}
@@ -159,7 +177,6 @@ export default function MovieDetailsPage() {
         </div>
       </div>
 
-      {/* ── Story ── */}
       {description && (
         <section className="container my-4">
           <div className="row">
@@ -170,7 +187,6 @@ export default function MovieDetailsPage() {
         </section>
       )}
 
-      {/* ── Info pills ── */}
       <section className="container mb-4">
         <div className="row g-3">
           <div className="col-md-4 col-6">
@@ -214,7 +230,6 @@ export default function MovieDetailsPage() {
           </div>
         </div>
 
-        {/* Bottom CTA */}
         <div className="text-center mt-5 mb-4">
           <button
             className="btn btn-warning big-book-btn"
@@ -232,6 +247,12 @@ export default function MovieDetailsPage() {
       </section>
 
       <Footer />
-    </>
+
+      <AuthModal
+        show={authModal}
+        onClose={() => setAuthModal(false)}
+        initialView={authView}
+      />
+    </div>
   )
 }

@@ -35,8 +35,20 @@ export default function MovieFilterBar() {
         <option value="Malayalam">Malayalam</option>
       </select>
       {(filters.genre || filters.language) && (
-        <button className="guest-clear-filters-btn visible" onClick={clearFilters}>
-          <i className="bi bi-x-circle"></i> Clear Filters
+        <button
+          className="btn btn-sm"
+          style={{
+            background:   'transparent',
+            border:       '1px solid rgba(255,255,255,0.5)',
+            color:        '#ffffff',
+            fontSize:     '0.78rem',
+            whiteSpace:   'nowrap',
+            padding:      '3px 10px',
+            borderRadius: 6,
+          }}
+          onClick={clearFilters}
+        >
+          <i className="bi bi-x-circle me-1"></i>Clear
         </button>
       )}
     </div>

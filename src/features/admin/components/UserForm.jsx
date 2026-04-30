@@ -5,18 +5,18 @@
  *   values    — { fullName, email, password, phoneNumber, gender, roleId, dateOfBirth }
  *   onChange(field, value)
  *   errors    — { fullName?, email?, password?, phoneNumber?, gender?, roleId?, dateOfBirth? }
- *   isEdit    — boolean (hides email + password + status on edit)
+ *   isEdit    — boolean (hides email + password + role on edit)
  */
+
+import { useState } from 'react'
 
 const GENDERS = ['MALE', 'FEMALE', 'OTHER']
 const ROLES   = [
-  { label: 'Customer', value: 2 },
-  { label: 'Admin',    value: 1 },
+  { label: 'Customer',      value: 3 },
+  { label: 'Front Officer', value: 2 },
+  { label: 'Admin',         value: 1 },
 ]
 
-const today = new Date().toISOString().split('T')[0]
-
-// min DOB: must be at least 10 years old
 const minDob = (() => {
   const d = new Date()
   d.setFullYear(d.getFullYear() - 100)
@@ -30,6 +30,8 @@ const maxDob = (() => {
 })()
 
 export default function UserForm({ values, onChange, errors = {}, isEdit = false }) {
+  const [showPassword, setShowPassword] = useState(false)
+
   function inp(field) {
     return {
       className: `fctl${errors[field] ? ' err' : ''}`,
@@ -80,12 +82,36 @@ export default function UserForm({ values, onChange, errors = {}, isEdit = false
           <label className="flabel">
             Password <span style={{ color: 'var(--red)' }}>*</span>
           </label>
-          <input
-            {...inp('password')}
-            type="password"
-            placeholder="Min 8 characters"
-            autoComplete="new-password"
-          />
+          <div style={{ position: 'relative' }}>
+            <input
+              {...inp('password')}
+              type={showPassword ? 'text' : 'password'}
+              placeholder="Min 8 characters"
+              autoComplete="new-password"
+              style={{ paddingRight: '2.4rem' }}
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword(prev => !prev)}
+              title={showPassword ? 'Hide password' : 'Show password'}
+              style={{
+                position:   'absolute',
+                right:      '0.6rem',
+                top:        '50%',
+                transform:  'translateY(-50%)',
+                background: 'none',
+                border:     'none',
+                cursor:     'pointer',
+                padding:    '0 2px',
+                color:      'var(--muted)',
+                display:    'flex',
+                alignItems: 'center',
+              }}
+            >
+              <i className={`bi ${showPassword ? 'bi-eye-slash' : 'bi-eye'}`}
+                 style={{ fontSize: '1rem' }} />
+            </button>
+          </div>
           {errors.password
             ? <span className="ferr show">{errors.password}</span>
             : <span className="fhint">At least 8 characters</span>}
@@ -138,26 +164,25 @@ export default function UserForm({ values, onChange, errors = {}, isEdit = false
           : <span className="fhint">Optional — must be at least 10 years ago</span>}
       </div>
 
-      {/* Role */}
-      <div className="form-group">
-        <label className="flabel">
-          Role <span style={{ color: 'var(--red)' }}>*</span>
-        </label>
-        <select
-          className={`fctl${errors.roleId ? ' err' : ''}`}
-          value={values.roleId ?? ''}
-          onChange={e => onChange('roleId', e.target.value ? Number(e.target.value) : '')}
-        >
-          <option value="">— Select Role —</option>
-          {ROLES.map(r => (
-            <option key={r.value} value={r.value}>{r.label}</option>
-          ))}
-        </select>
-        {errors.roleId && <span className="ferr show">{errors.roleId}</span>}
-      </div>
-
-      {/* NOTE: Status is NOT shown here on edit.
-          Use the dedicated Block / Activate button in the table or view modal. */}
+      {/* Role — only on add, NOT shown on edit */}
+      {!isEdit && (
+        <div className="form-group">
+          <label className="flabel">
+            Role <span style={{ color: 'var(--red)' }}>*</span>
+          </label>
+          <select
+            className={`fctl${errors.roleId ? ' err' : ''}`}
+            value={values.roleId ?? ''}
+            onChange={e => onChange('roleId', e.target.value ? Number(e.target.value) : '')}
+          >
+            <option value="">— Select Role —</option>
+            {ROLES.map(r => (
+              <option key={r.value} value={r.value}>{r.label}</option>
+            ))}
+          </select>
+          {errors.roleId && <span className="ferr show">{errors.roleId}</span>}
+        </div>
+      )}
 
     </div>
   )

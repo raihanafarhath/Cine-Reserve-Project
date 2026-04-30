@@ -6,11 +6,11 @@
    ============================================================ */
 
 :root {
-    --primary-navy:   #f2ede6;   /* page bg — soft beige              */
-    --secondary-navy: #ffffff;   /* card surface — white               */
-    --accent-yellow:  #1b2a4a;   /* kept for JS references — deep navy */
-    --text-light:     #1a1a2e;   /* body text on light bg              */
-    --text-muted:     #6b6560;   /* muted text — warm grey             */
+    --primary-navy:   #f2ede6;
+    --secondary-navy: #ffffff;  
+    --accent-yellow:  #1b2a4a;   
+    --text-light:     #1a1a2e;  
+    --text-muted:     #6b6560;   
     --social-text:    #8a8580;
 }
 
@@ -636,4 +636,36 @@ footer hr           { border-color: #2e4070 !important; }
 .view-shows-btn {
   margin-top: 14px; font-weight: 600; font-size: 0.85rem;
   letter-spacing: 1px; padding: 8px 24px; border-radius: 8px;
+}
+/* existing last line in your file... */
+@keyframes slideIn {
+    from { opacity: 0; transform: translateX(40px); }
+    to   { opacity: 1; transform: translateX(0);    }
+}
+.btn-warning,
+.btn-warning:hover,
+.btn-warning:focus,
+.btn-warning:active,
+.btn-warning:focus-visible,
+.btn-warning.active,
+.btn-warning:focus:active,
+.btn-check:checked + .btn-warning,
+.btn-check:active + .btn-warning {
+    background-color: #1b2a4a !important;
+    border-color:     #1b2a4a !important;
+    color:            #ffffff !important;
+    box-shadow:       none    !important;
+    outline:          none    !important;
+}
+
+.btn-warning {
+    --bs-btn-bg:                  #1b2a4a !important;
+    --bs-btn-border-color:        #1b2a4a !important;
+    --bs-btn-hover-bg:            #243660 !important;
+    --bs-btn-hover-border-color:  #243660 !important;
+    --bs-btn-active-bg:           #243660 !important;
+    --bs-btn-active-border-color: #243660 !important;
+    --bs-btn-disabled-bg:         #1b2a4a !important;
+    --bs-btn-disabled-border-color: #1b2a4a !important;
+    --bs-btn-focus-shadow-rgb:    27, 42, 74 !important;
 }

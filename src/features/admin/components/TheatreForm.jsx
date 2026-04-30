@@ -1,19 +1,5 @@
 import CascadeLocationSelector from './CascadeLocationSelector'
 
-/**
- * TheatreForm — controlled form for Add / Edit theatre.
- *
- * Props:
- *   values   — {
- *     theatreName, contactNumber, street, area, landmark, pincode,
- *     cityId (number|''), status
- *   }
- *   onChange(field, value)
- *   errors   — { theatreName?, contactNumber?, pincode?, cityId?, street?, ... }
- *   cities   — AdminCityResponseDTO[] (ACTIVE only, from hook)
- *   isEdit   — boolean
- */
-
 const STATUSES = ['ACTIVE', 'INACTIVE', 'CLOSED']
 
 export default function TheatreForm({ values, onChange, errors = {}, cities = [], isEdit = false }) {
@@ -41,14 +27,18 @@ export default function TheatreForm({ values, onChange, errors = {}, cities = []
 
         {/* Theatre Name */}
         <div className="form-group">
-          <label className="flabel">Theatre Name</label>
+          <label className="flabel">
+            Theatre Name <span className="req">*</span>
+          </label>
           <input {...inp('theatreName')} placeholder="e.g. INOX Prozone" />
           {errors.theatreName && <span className="ferr show">{errors.theatreName}</span>}
         </div>
 
         {/* Contact Number */}
         <div className="form-group">
-          <label className="flabel">Contact Number</label>
+          <label className="flabel">
+            Contact Number <span className="req">*</span>
+          </label>
           <input
             {...inp('contactNumber')}
             placeholder="10–15 digit number"
@@ -56,36 +46,41 @@ export default function TheatreForm({ values, onChange, errors = {}, cities = []
             inputMode="numeric"
           />
           {errors.contactNumber && <span className="ferr show">{errors.contactNumber}</span>}
-          <span className="fhint">Optional</span>
         </div>
 
         {/* Street */}
         <div className="form-group">
-          <label className="flabel">Street</label>
+          <label className="flabel">
+            Street <span className="req">*</span>
+          </label>
           <input {...inp('street')} placeholder="Street / Road name" />
           {errors.street && <span className="ferr show">{errors.street}</span>}
         </div>
 
         {/* Area */}
         <div className="form-group">
-          <label className="flabel">Area</label>
+          <label className="flabel">
+            Area <span className="req">*</span>
+          </label>
           <input {...inp('area')} placeholder="Area / Locality" />
           {errors.area && <span className="ferr show">{errors.area}</span>}
         </div>
 
         {/* Pincode */}
         <div className="form-group">
-          <label className="flabel">Pincode</label>
+          <label className="flabel">
+            Pincode <span className="req">*</span>
+          </label>
           <input
             {...inp('pincode')}
             placeholder="6-digit pincode"
-            maxLength={10}
+            maxLength={6}
             inputMode="numeric"
           />
           {errors.pincode && <span className="ferr show">{errors.pincode}</span>}
         </div>
 
-        {/* Landmark */}
+        {/* Landmark — OPTIONAL */}
         <div className="form-group">
           <label className="flabel">Landmark</label>
           <input {...inp('landmark')} placeholder="Nearby landmark (optional)" />
@@ -95,8 +90,11 @@ export default function TheatreForm({ values, onChange, errors = {}, cities = []
 
         {/* Status */}
         <div className="form-group">
-          <label className="flabel">Status</label>
+          <label className="flabel">
+            Status <span className="req">*</span>
+          </label>
           <select {...inp('status')}>
+            <option value="" disabled>Select status</option>
             {STATUSES.map(s => (
               <option key={s} value={s}>{s}</option>
             ))}

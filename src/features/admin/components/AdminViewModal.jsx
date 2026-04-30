@@ -44,10 +44,6 @@ export default function AdminViewModal({
         </div>
 
         {children}
-
-        <div className="adm-modal-ft">
-          <button className="btn btn-outline" onClick={onClose}>Close</button>
-        </div>
       </div>
     </div>
   )

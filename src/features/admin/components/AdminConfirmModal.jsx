@@ -34,9 +34,6 @@ export default function AdminConfirmModal({
         <div className="confirm-msg">{message}</div>
 
         <div className="adm-modal-ft">
-          <button className="btn btn-outline" onClick={onClose} disabled={loading}>
-            Cancel
-          </button>
           <button
             className={`btn ${danger ? 'btn-danger' : 'btn-primary'}`}
             onClick={onConfirm}

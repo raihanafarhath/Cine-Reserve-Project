@@ -1,15 +1,10 @@
-// One card per unique movie playing at the theatre on the selected date.
-// Shows: poster thumbnail · movie name · language/ageRating/duration meta
-//        · screen name · min price · time-slot buttons (time + price each)
-
 export default function TheatreShowCard({
-  group,           // { movieId, movieName, language, ageRating, durationMinutes,
-                   //   posterUrl, screenName, minPrice, shows[] }
-  user,            // null = guest
-  formatTime,      // fn("HH:MM:SS") → "10:00 AM"
-  formatDuration,  // fn(mins) → "2h 22m"
-  onSlotClick,     // fn(show) — navigate to booking
-  onLoginRequired  // fn() — open login modal for guests
+  group,
+  user,
+  formatTime,
+  formatDuration,
+  onSlotClick,
+  onLoginRequired
 }) {
   const {
     movieName,
@@ -22,19 +17,25 @@ export default function TheatreShowCard({
     shows
   } = group
 
-  // Sort slots chronologically
   const sorted = [...shows].sort((a, b) =>
     (a.startTime || '').localeCompare(b.startTime || '')
   )
 
-  // "Tamil | U/A | 2h 22m"
   const metaParts = [
     language,
     ageRating,
     durationMinutes ? formatDuration(durationMinutes) : null
   ].filter(Boolean)
 
+  // Check if a show's date+time has already passed
+  function isPast(show) {
+    if (!show.showDate || !show.startTime) return false
+    const showDateTime = new Date(`${show.showDate}T${show.startTime}`)
+    return new Date() > showDateTime
+  }
+
   function handleSlot(show) {
+    if (isPast(show)) return
     if (!user) { onLoginRequired(); return }
     onSlotClick(show)
   }
@@ -47,7 +48,6 @@ export default function TheatreShowCard({
         <div className="col-md-3 mb-3 mb-md-0">
           <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
 
-            {/* Poster — hidden gracefully if missing or broken */}
             {posterUrl && (
               <img
                 src={posterUrl}
@@ -97,24 +97,28 @@ export default function TheatreShowCard({
         {/* ── Right: time slot buttons ── */}
         <div className="col-md-9">
           <div className="time-slots">
-            {sorted.map(show => (
-              <button
-                key={show.showId}
-                className="time-slot-btn"
-                onClick={() => handleSlot(show)}
-                title={`Screen: ${show.screenName} · ₹${show.basePrice}`}
-              >
-                {formatTime(show.startTime)}
-                <span style={{
-                  fontSize: '0.7rem',
-                  opacity: 0.75,
-                  marginLeft: 5,
-                  fontWeight: 400
-                }}>
-                  ₹{show.basePrice}
-                </span>
-              </button>
-            ))}
+            {sorted.map(show => {
+              const past = isPast(show)
+              return (
+                <button
+                  key={show.showId}
+                  className={`time-slot-btn ${past ? 'time-slot-past' : ''}`}
+                  onClick={() => handleSlot(show)}
+                  disabled={past}
+                  title={past ? 'Show has already started' : `Screen: ${show.screenName} · ₹${show.basePrice}`}
+                >
+                  {formatTime(show.startTime)}
+                  <span style={{
+                    fontSize: '0.7rem',
+                    opacity: 0.75,
+                    marginLeft: 5,
+                    fontWeight: 400
+                  }}>
+                    {past ? 'Started' : `₹${show.basePrice}`}
+                  </span>
+                </button>
+              )
+            })}
           </div>
         </div>
 

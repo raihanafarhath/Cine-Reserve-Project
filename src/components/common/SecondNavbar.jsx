@@ -7,7 +7,7 @@ export default function SecondNavbar({ isGuest = false, showFilters = true }) {
   const navigate  = useNavigate()
   const location  = useLocation()
 
-  const isMovies  = ['/', '/home', '/movies'].includes(location.pathname)
+  const isMovies  = location.pathname === '/movies'
   const isTheatre = location.pathname.startsWith('/theatres')
 
   // Safe — returns null when not inside TheatreSearchProvider

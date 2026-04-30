@@ -105,13 +105,25 @@ export default function AdminCityPage() {
     if (formErrors[field]) setFormErrors(prev => ({ ...prev, [field]: '' }))
   }
 
-  function validateForm() {
-    const errs = {}
-    if (!formValues.cityName.trim())                errs.cityName = 'City name is required.'
-    else if (formValues.cityName.trim().length < 2) errs.cityName = 'City name must be at least 2 characters.'
-    if (!formValues.state.trim())                   errs.state = 'State is required.'
-    return errs
+ function validateForm() {
+  const errs = {}
+
+  if (!formValues.cityName.trim()) {
+    errs.cityName = 'City name is required.'
+  } else if (formValues.cityName.trim().length < 2) {
+    errs.cityName = 'City name must be at least 2 characters.'
+  } else if (!/^[A-Za-z\s]+$/.test(formValues.cityName.trim())) {
+    errs.cityName = 'City name must contain only alphabets.'
   }
+
+  if (!formValues.state.trim()) {
+    errs.state = 'State is required.'
+  } else if (!/^[A-Za-z\s]+$/.test(formValues.state.trim())) {
+    errs.state = 'State must contain only alphabets.'
+  }
+
+  return errs
+}
 
   /* ── open add modal ── */
   function openAdd() {

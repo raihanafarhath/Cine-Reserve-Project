@@ -15,7 +15,12 @@ const authService = {
   },
   refreshToken(refreshToken) {
     return api.post('/api/auth/refresh', { refreshToken })
-  }
+  },
+  sendOtp: (email) =>
+  api.post('/api/auth/send-otp', { email }),
+  
+  verifyOtp: (email, otp) =>
+  api.post('/api/auth/verify-otp', { email, otp }),
 }
 
 export default authService

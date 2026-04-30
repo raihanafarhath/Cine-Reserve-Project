@@ -22,12 +22,22 @@ export function MovieProvider({ children }) {
   const fetchAllMovies = useCallback((params = {}) => {
     setLoading(true)
     movieService.getAll(params)
-      .then(res => setAllMovies(res.data.data || []))
-      .catch(err => setError(err.message))
-      .finally(() => setLoading(false))
+  .then(res => {
+    const responseData = res.data.data
+
+    if (Array.isArray(responseData)) {
+      setAllMovies(responseData)
+    } else {
+      setAllMovies(responseData.content || [])
+    }
+  })
+  .catch(err => {
+    setError(err.message)
+    setAllMovies([])
+  })
+  .finally(() => setLoading(false))
   }, [])
 
-  // ✅ fetch all movies on mount so AllMoviesPage has data immediately
   useEffect(() => {
     fetchAllMovies()
   }, [fetchAllMovies])

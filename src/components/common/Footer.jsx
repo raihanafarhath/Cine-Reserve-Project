@@ -13,10 +13,10 @@ export default function Footer() {
           <div className="col-md-4 mb-4">
             <h6 className="text-light mb-3">COMPANY</h6>
             <ul className="list-unstyled footer-links">
-              <li><a style={{ cursor:'pointer' }} onClick={() => navigate('/about')}>About Us</a></li>
-              <li><a style={{ cursor:'pointer' }} onClick={() => navigate('/privacy')}>Privacy Policy</a></li>
-              <li><a style={{ cursor:'pointer' }} onClick={() => navigate('/terms')}>Terms &amp; Conditions</a></li>
-              <li><a style={{ cursor:'pointer' }} onClick={() => navigate('/contact')}>Contact Us</a></li>
+              <li><a onClick={() => navigate('/about')}   style={{ cursor: 'pointer', color: '#8899bb', textDecoration: 'none' }}>About Us</a></li>
+              <li><a onClick={() => navigate('/privacy')} style={{ cursor: 'pointer', color: '#8899bb', textDecoration: 'none' }}>Privacy Policy</a></li>
+              <li><a onClick={() => navigate('/terms')}   style={{ cursor: 'pointer', color: '#8899bb', textDecoration: 'none' }}>Terms &amp; Conditions</a></li>
+              <li><a onClick={() => navigate('/contact')} style={{ cursor: 'pointer', color: '#8899bb', textDecoration: 'none' }}>Contact Us</a></li>
             </ul>
           </div>
           <div className="col-md-4 mb-4 text-md-end">

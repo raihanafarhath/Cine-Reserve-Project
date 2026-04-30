@@ -1,15 +1,25 @@
+import { useNavigate } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext'
+
 export default function TermsPage() {
+  const navigate = useNavigate()
+  const { isAuthenticated } = useAuth()
+
   return (
     <>
-      {/* PAGE TOP BANNER */}
       <div className="page-top">
         <div className="container">
           <h2>Terms and Conditions</h2>
           <p>Last updated: January 2026</p>
+          <button
+            onClick={() => navigate(isAuthenticated ? '/home' : '/')}
+            className="home-btn"
+          >
+            <i className="bi bi-house-fill me-2"></i>Back to Home
+          </button>
         </div>
       </div>
 
-      {/* CONTENT */}
       <div className="container mt-4 mb-5">
         <div className="row">
           <div className="col-md-9">

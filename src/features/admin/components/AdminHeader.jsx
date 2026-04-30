@@ -92,10 +92,7 @@ export default function AdminHeader({ onMenuToggle }) {
       </div>
 
       <div className="h-btns">
-        <div className="h-icon-btn" title="Notifications">
-          <i className="bi bi-bell-fill"></i>
-          <span className="notif-dot"></span>
-        </div>
+        
 
         <button className="h-btn" style={{ gap: 7 }}>
           <i className="bi bi-shield-check"></i>

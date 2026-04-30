@@ -5,19 +5,15 @@
 // seatStatus values: AVAILABLE | LOCKED | BOOKED
 // seatType   values: REGULAR   | PREMIUM | VIP
 
-// Zone display config — maps seatType to label + color
 const ZONE_CONFIG = {
   VIP:     { label: 'VIP',     color: '#9b59b6' },
   PREMIUM: { label: 'Premium', color: '#e67e22' },
-  REGULAR: { label: 'Regular', color: '#1b2a4a' }
+  REGULAR: { label: 'Regular', color: '#1b2a4a' },
 }
 
-// Extract row letter from seatNumber e.g. "A1" → "A", "B12" → "B"
 function getRow(seatNumber) {
   return seatNumber?.match(/^[A-Za-z]+/)?.[0]?.toUpperCase() || '?'
 }
-
-// Extract col number from seatNumber e.g. "A1" → 1, "B12" → 12
 function getCol(seatNumber) {
   return parseInt(seatNumber?.match(/\d+$/)?.[0] || '0', 10)
 }
@@ -25,7 +21,7 @@ function getCol(seatNumber) {
 export default function SeatGrid({ seats, selectedIds, onToggle }) {
   if (!seats || seats.length === 0) return null
 
-  // ── Group seats by row letter, sorted ──────────────────────────────────────
+  // ── Group by row ───────────────────────────────────────────────────────────
   const rowMap = {}
   seats.forEach(seat => {
     const row = getRow(seat.seatNumber)
@@ -33,43 +29,52 @@ export default function SeatGrid({ seats, selectedIds, onToggle }) {
     rowMap[row].push(seat)
   })
 
-  // Sort rows alphabetically, seats within each row by column number
   const sortedRows = Object.keys(rowMap).sort()
   sortedRows.forEach(row => {
     rowMap[row].sort((a, b) => getCol(a.seatNumber) - getCol(b.seatNumber))
   })
 
-  // ── Find zone boundaries (for dividers) ────────────────────────────────────
-  // Determine seatType for each row (use first seat's type)
+  // ── Find max columns across all rows (for consistent grid width) ───────────
+  const maxCols = Math.max(...sortedRows.map(r => rowMap[r].length))
+
+  // ── Aisle: split seats into left / right halves ────────────────────────────
+  // For even columns split evenly; for odd, left gets one more
+  const leftCount  = Math.ceil(maxCols / 2)
+  // We insert a visual gap between col leftCount and leftCount+1
+
+  // ── Zone boundaries ────────────────────────────────────────────────────────
   const rowZones = {}
   sortedRows.forEach(row => { rowZones[row] = rowMap[row][0].seatType })
 
-  // ── Render ─────────────────────────────────────────────────────────────────
   let lastZone = null
 
   return (
     <div className="seat-grid">
       {sortedRows.map(row => {
-        const zoneName = rowZones[row]
-        const zoneConf = ZONE_CONFIG[zoneName] || ZONE_CONFIG.REGULAR
+        const zoneName  = rowZones[row]
+        const zoneConf  = ZONE_CONFIG[zoneName] || ZONE_CONFIG.REGULAR
         const showDivider = zoneName !== lastZone
         if (showDivider) lastZone = zoneName
 
-        // Price for this zone (from first seat in row)
-        const zonePrice = rowMap[row][0].price
+        const rowSeats   = rowMap[row]
+        const zonePrice  = rowSeats[0].price
+
+        // Pad short rows with nulls so columns always align
+        const padded = [...rowSeats]
+        while (padded.length < maxCols) padded.push(null)
+
+        const leftSeats  = padded.slice(0, leftCount)
+        const rightSeats = padded.slice(leftCount)
 
         return (
           <div key={row}>
             {/* Zone divider */}
             {showDivider && (
               <div className="zone-divider">
-                <span
-                  className="zone-divider-label"
-                  style={{ color: zoneConf.color }}
-                >
+                <span className="zone-divider-label" style={{ color: zoneConf.color }}>
                   {zoneConf.label} — ₹{zonePrice} / seat
                 </span>
-                <span className="zone-divider-line"></span>
+                <span className="zone-divider-line" />
               </div>
             )}
 
@@ -77,34 +82,69 @@ export default function SeatGrid({ seats, selectedIds, onToggle }) {
             <div className="seat-row">
               <span className="row-label">{row}</span>
 
-              {rowMap[row].map(seat => {
-                const status     = seat.seatStatus  // AVAILABLE | LOCKED | BOOKED
-                const isBooked   = status === 'BOOKED' || status === 'LOCKED'
-                const isSelected = selectedIds.has(seat.showSeatId)
+              {/* Left block */}
+              <div className="seat-block">
+                {leftSeats.map((seat, i) =>
+                  seat ? (
+                    <SeatCell
+                      key={seat.showSeatId}
+                      seat={seat}
+                      zoneConf={zoneConf}
+                      isSelected={selectedIds.has(seat.showSeatId)}
+                      onToggle={onToggle}
+                    />
+                  ) : (
+                    <div key={`pad-l-${i}`} className="seat seat-phantom" />
+                  )
+                )}
+              </div>
 
-                let seatClass = 'seat'
-                if (isBooked)        seatClass += ' booked'
-                else if (isSelected) seatClass += ' selected'
+              {/* Aisle gap */}
+              <div className="seat-aisle" />
 
-                return (
-                  <div
-                    key={seat.showSeatId}
-                    className={seatClass}
-                    title={
-                      isBooked
-                        ? `${seat.seatNumber} — ${status}`
-                        : `${seat.seatNumber} — ${zoneConf.label} ₹${seat.price}`
-                    }
-                    onClick={() => {
-                      if (!isBooked) onToggle(seat)
-                    }}
-                  />
-                )
-              })}
+              {/* Right block */}
+              <div className="seat-block">
+                {rightSeats.map((seat, i) =>
+                  seat ? (
+                    <SeatCell
+                      key={seat.showSeatId}
+                      seat={seat}
+                      zoneConf={zoneConf}
+                      isSelected={selectedIds.has(seat.showSeatId)}
+                      onToggle={onToggle}
+                    />
+                  ) : (
+                    <div key={`pad-r-${i}`} className="seat seat-phantom" />
+                  )
+                )}
+              </div>
+
+              <span className="row-label">{row}</span>
             </div>
           </div>
         )
       })}
     </div>
+  )
+}
+
+// ── Extracted seat cell ────────────────────────────────────────────────────────
+function SeatCell({ seat, zoneConf, isSelected, onToggle }) {
+  const isBooked = seat.seatStatus === 'BOOKED' || seat.seatStatus === 'LOCKED'
+
+  let cls = 'seat'
+  if (isBooked)        cls += ' booked'
+  else if (isSelected) cls += ' selected'
+
+  return (
+    <div
+      className={cls}
+      title={
+        isBooked
+          ? `${seat.seatNumber} — ${seat.seatStatus}`
+          : `${seat.seatNumber} — ${zoneConf.label} ₹${seat.price}`
+      }
+      onClick={() => { if (!isBooked) onToggle(seat) }}
+    />
   )
 }

@@ -95,56 +95,63 @@ export default function AdminTheatrePage() {
     const e = {}
     const v = formValues
 
-    // Theatre name
-    if (!v.theatreName?.trim())
-      e.theatreName = 'Theatre name is required.'
-    else if (v.theatreName.trim().length > 100)
-      e.theatreName = 'Theatre name must not exceed 100 characters.'
+    // Theatre name (required, max 100)
+    if (!v.theatreName?.trim()) {
+  e.theatreName = 'Theatre name is required.'
+} else if (!/^[A-Za-z\s]+$/.test(v.theatreName.trim())) {
+  e.theatreName = 'Theatre name must contain only alphabets.'
+} else if (v.theatreName.trim().length > 100) {
+  e.theatreName = 'Theatre name must not exceed 100 characters.'
+}
 
-    // Contact number — optional but if provided must be 10–15 digits
-    if (v.contactNumber?.trim()) {
-      if (!/^[0-9]{10,15}$/.test(v.contactNumber.trim()))
-        e.contactNumber = 'Enter a valid contact number (10–15 digits, numbers only).'
-    }
+    // Contact number (required, 10–15 digits)
+    if (!v.contactNumber?.trim())
+      e.contactNumber = 'Contact number is required.'
+    else if (!/^[0-9]{10,15}$/.test(v.contactNumber.trim()))
+      e.contactNumber = 'Enter a valid contact number (10–15 digits, numbers only).'
 
-    // Street — optional, max 100
-    if (v.street?.trim() && v.street.trim().length > 100)
+    // Street (required, max 100)
+    if (!v.street?.trim())
+      e.street = 'Street is required.'
+    else if (v.street.trim().length > 100)
       e.street = 'Street must not exceed 100 characters.'
 
-    // Area — optional, max 100
-    if (v.area?.trim() && v.area.trim().length > 100)
+    // Area (required, max 100)
+    if (!v.area?.trim())
+      e.area = 'Area is required.'
+    else if (v.area.trim().length > 100)
       e.area = 'Area must not exceed 100 characters.'
 
-    // Landmark — optional, max 100
-    if (v.landmark?.trim() && v.landmark.trim().length > 100)
+    // Landmark (OPTIONAL — only validate max length if provided)
+    if (v.landmark?.trim().length > 100)
       e.landmark = 'Landmark must not exceed 100 characters.'
 
-    // Pincode — required, 6–10 digits
+    // Pincode (required, exactly 6 digits)
     if (!v.pincode?.trim())
       e.pincode = 'Pincode is required.'
-    else if (!/^\d{6,10}$/.test(v.pincode.trim()))
-      e.pincode = 'Pincode must be 6–10 digits (numbers only).'
+    else if (!/^[0-9]{6}$/.test(v.pincode.trim()))
+      e.pincode = 'Pincode must be exactly 6 digits.'
 
-    // City — required
+    // City (required)
     if (!v.cityId || v.cityId === '')
       e.cityId = 'Please select a city.'
 
-    // Status — required
+    // Status (required)
     if (!v.status)
       e.status = 'Status is required.'
 
     return e
   }
 
-  /* ── build API payload (no status — handled separately on edit) ── */
+  /* ── build API payload ── */
   function buildPayload() {
     const cityIdNum = Number(formValues.cityId)
     return {
       theatreName:   formValues.theatreName.trim(),
-      contactNumber: formValues.contactNumber?.trim() || null,
-      street:        formValues.street?.trim()        || null,
-      area:          formValues.area?.trim()          || null,
-      landmark:      formValues.landmark?.trim()      || null,
+      contactNumber: formValues.contactNumber.trim(),
+      street:        formValues.street.trim(),
+      area:          formValues.area.trim(),
+      landmark:      formValues.landmark?.trim() || null,
       pincode:       formValues.pincode.trim(),
       cityId:        isNaN(cityIdNum) ? null : cityIdNum,
     }
@@ -189,7 +196,6 @@ export default function AdminTheatrePage() {
     const errs = validate()
     if (Object.keys(errs).length) { setFormErrors(errs); return }
 
-    // include status for create
     const payload = { ...buildPayload(), status: formValues.status }
     const result = await createTheatre(payload)
     if (result.ok) {
@@ -206,14 +212,12 @@ export default function AdminTheatrePage() {
     const errs = validate()
     if (Object.keys(errs).length) { setFormErrors(errs); return }
 
-    // Step 1: update theatre fields (no status)
     const result = await updateTheatre(editTarget.theatreId, buildPayload())
     if (!result.ok) {
       showToast(result.message, 'error')
       return
     }
 
-    // Step 2: if status changed, update via separate endpoint
     if (formValues.status !== editTarget.status) {
       const statusResult = await changeStatus(editTarget.theatreId, formValues.status)
       if (!statusResult.ok) {
@@ -226,7 +230,7 @@ export default function AdminTheatrePage() {
     showToast('Theatre updated successfully!')
   }
 
-  /* ── confirm status change (from the status modal button) ── */
+  /* ── confirm status change (from the status modal) ── */
   async function handleStatusChange(newStatus) {
     if (!statusTarget) return
     setChangingStatus(true)
@@ -261,8 +265,8 @@ export default function AdminTheatrePage() {
 
   /* ── status action icon ── */
   function statusIcon(status) {
-    if (status === 'ACTIVE')   return 'bi-slash-circle'
-    if (status === 'CLOSED')   return 'bi-lock-fill'
+    if (status === 'ACTIVE') return 'bi-slash-circle'
+    if (status === 'CLOSED') return 'bi-lock-fill'
     return 'bi-check-circle'
   }
 

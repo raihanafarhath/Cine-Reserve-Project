@@ -16,36 +16,54 @@ import { useScreenAdmin } from '../hooks/useScreenAdmin'
 const PER_PAGE = 10
 
 const EMPTY_FORM = {
-  screenName: '', totalSeats: '', theatreId: '', theatreName: '',
+  screenName: '', totalSeats: '', theatreId: '',
+  theatreName: '', seatsPerRow: 10,
 }
 
-/* ── frontend validation (mirrors backend constraints) ── */
+/* ── frontend validation ── */
 function validate(values, isEdit) {
   const errs = {}
 
-  /* theatreId — required on add only */
-  if (!isEdit && !values.theatreId) {
+  // Theatre (required on add only)
+  if (!isEdit && (!values.theatreId || values.theatreId === '')) {
     errs.theatreId = 'Please select a theatre.'
   }
 
-  /* screenName — required, max 50 */
-  const name = (values.screenName || '').trim()
-  if (!name) {
+  // Screen Name (required, max 50)
+  if (!values.screenName?.trim()) {
     errs.screenName = 'Screen name is required.'
-  } else if (name.length > 50) {
+  } else if (values.screenName.trim().length > 50) {
     errs.screenName = 'Screen name must not exceed 50 characters.'
   }
 
-  /* totalSeats — required, integer, 1–500 */
-  const seats = values.totalSeats !== '' ? Number(values.totalSeats) : NaN
+  // Total Seats (required, integer, 1–500)
   if (values.totalSeats === '' || values.totalSeats === null || values.totalSeats === undefined) {
     errs.totalSeats = 'Total seats is required.'
-  } else if (!Number.isInteger(seats) || isNaN(seats)) {
-    errs.totalSeats = 'Total seats must be a whole number.'
-  } else if (seats < 1) {
-    errs.totalSeats = 'Total seats must be at least 1.'
-  } else if (seats > 500) {
-    errs.totalSeats = 'Total seats must not exceed 500.'
+  } else {
+    const seats = Number(values.totalSeats)
+    if (!Number.isInteger(seats) || isNaN(seats)) {
+      errs.totalSeats = 'Total seats must be a whole number.'
+    } else if (seats < 1) {
+      errs.totalSeats = 'Total seats must be at least 1.'
+    } else if (seats > 500) {
+      errs.totalSeats = 'Total seats must not exceed 500.'
+    }
+  }
+
+  // Seats Per Row (required on add only, integer, 5–30)
+  if (!isEdit) {
+    if (values.seatsPerRow === '' || values.seatsPerRow === null || values.seatsPerRow === undefined) {
+      errs.seatsPerRow = 'Seats per row is required.'
+    } else {
+      const spr = Number(values.seatsPerRow)
+      if (!Number.isInteger(spr) || isNaN(spr)) {
+        errs.seatsPerRow = 'Seats per row must be a whole number.'
+      } else if (spr < 5) {
+        errs.seatsPerRow = 'Seats per row must be at least 5.'
+      } else if (spr > 30) {
+        errs.seatsPerRow = 'Seats per row must not exceed 30.'
+      }
+    }
   }
 
   return errs
@@ -58,7 +76,7 @@ export default function AdminScreenPage() {
   } = useScreenAdmin()
 
   /* ── filter state ── */
-  const [search,        setSearch]       = useState('')
+  const [search,        setSearch]        = useState('')
   const [filterTheatre, setFilterTheatre] = useState('')
   const [filterStatus,  setFilterStatus]  = useState('')
   const [page,          setPage]          = useState(1)
@@ -125,10 +143,11 @@ export default function AdminScreenPage() {
   /* ── open edit ── */
   function openEdit(screen) {
     setFormValues({
-      screenName:   screen.screenName  || '',
-      totalSeats:   screen.totalSeats  || '',
-      theatreId:    screen.theatreId   || '',
-      theatreName:  screen.theatreName || '',
+      screenName:  screen.screenName  || '',
+      totalSeats:  screen.totalSeats  || '',
+      theatreId:   screen.theatreId   || '',
+      theatreName: screen.theatreName || '',
+      seatsPerRow: 10, // not editable, just keeping shape consistent
     })
     setFormErrors({})
     setEditTarget(screen)
@@ -153,8 +172,9 @@ export default function AdminScreenPage() {
     if (Object.keys(errs).length) { setFormErrors(errs); return }
 
     const result = await createScreen(formValues.theatreId, {
-      screenName: formValues.screenName.trim(),
-      totalSeats: parseInt(formValues.totalSeats),
+      screenName:  formValues.screenName.trim(),
+      totalSeats:  parseInt(formValues.totalSeats),
+      seatsPerRow: parseInt(formValues.seatsPerRow),
     })
 
     if (result.ok) {
@@ -188,9 +208,6 @@ export default function AdminScreenPage() {
   async function handleConfirmToggle() {
     if (!toggleTarget) return
     setToggling(true)
-    // backend: active=true → restore, active=false → deactivate
-    // toggleTarget.isDeleted=true means currently inactive → restore (active=true)
-    // toggleTarget.isDeleted=false means currently active → deactivate (active=false)
     const result = await toggleScreen(toggleTarget.screenId, toggleTarget.isDeleted)
     setToggling(false)
     setConfirmModal(false)
@@ -206,13 +223,13 @@ export default function AdminScreenPage() {
 
   /* ── view fields ── */
   const viewFields = viewTarget ? [
-    { label: 'Screen ID',    value: `#${viewTarget.screenId}` },
-    { label: 'Status',       value: <AdminStatusBadge status={viewTarget.isDeleted ? 'INACTIVE' : 'ACTIVE'} /> },
-    { label: 'Screen Name',  value: viewTarget.screenName },
-    { label: 'Total Seats',  value: viewTarget.totalSeats },
-    { label: 'Theatre',      value: viewTarget.theatreName },
-    { label: 'City',         value: viewTarget.cityName || '—' },
-    { label: 'State',        value: viewTarget.state    || '—' },
+    { label: 'Screen ID',   value: `#${viewTarget.screenId}` },
+    { label: 'Status',      value: <AdminStatusBadge status={viewTarget.isDeleted ? 'INACTIVE' : 'ACTIVE'} /> },
+    { label: 'Screen Name', value: viewTarget.screenName },
+    { label: 'Total Seats', value: viewTarget.totalSeats },
+    { label: 'Theatre',     value: viewTarget.theatreName },
+    { label: 'City',        value: viewTarget.cityName || '—' },
+    { label: 'State',       value: viewTarget.state    || '—' },
   ] : []
 
   /* ── inactive count derived ── */
@@ -221,7 +238,7 @@ export default function AdminScreenPage() {
   return (
     <AdminLayout>
       <AdminBreadcrumb crumbs={[
-        { label: 'Admin',   to: '/admin/dashboard' },
+        { label: 'Admin', to: '/admin/dashboard' },
         { label: 'Screen Management' },
       ]} />
 
